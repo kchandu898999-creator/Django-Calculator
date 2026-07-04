@@ -1,0 +1,230 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ calculator_name }} | SmartCalc.ai{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Back to Dashboard -->
+    <div class="mb-4">
+        <a href="{% if user.is_authenticated %}{% url 'dashboard:home' %}{% else %}{% url 'home' %}{% endif %}" class="btn btn-sm btn-light rounded-pill">
+            <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <!-- Main Calculator Column -->
+        <div class="col-lg-8">
+            <div class="card calculator-card border-0 shadow-lg">
+                <!-- Header -->
+                <div class="card-header bg-dark text-white p-4 border-0 d-flex align-items-center gap-3">
+                    <div class="bg-primary bg-opacity-10 text-primary rounded-3 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                        <i class="bi {{ icon }} fs-3 text-white"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold mb-0 text-white">{{ calculator_name }}</h3>
+                        <p class="mb-0 opacity-75 small">{{ desc }}</p>
+                    </div>
+                </div>
+
+                <!-- Body -->
+                <div class="card-body p-4 p-md-5">
+                    <form id="calc-form" onsubmit="return false;" novalidate>
+                        <!-- Form inputs block -->
+                        <div class="mb-4">
+                            {% block calc_inputs %}{% endblock %}
+                        </div>
+
+                        <!-- Form action buttons -->
+                        <div class="d-flex gap-3 mb-4">
+                            <button type="submit" id="calculate-btn" class="btn btn-primary flex-grow-1 py-3">
+                                <i class="bi bi-lightning-fill me-2"></i>Calculate
+                            </button>
+                            <button type="button" id="reset-btn" class="btn btn-light px-4 py-3">
+                                <i class="bi bi-arrow-counterclockwise me-2"></i>Reset
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Error Alert -->
+                    <div id="error-alert" class="alert alert-danger d-none align-items-center gap-2 mb-4" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                        <div id="error-message"></div>
+                    </div>
+
+                    <!-- Result Section -->
+                    <div id="result-container" class="result-card d-none">
+                        <h5 class="fw-bold text-muted text-uppercase tracking-wider small mb-2">Calculated Result</h5>
+                        <div class="result-value" id="result-display">0.00</div>
+                        <div id="result-details" class="mb-3 text-muted small"></div>
+                        
+                        <div class="d-flex flex-wrap gap-2">
+                            <!-- Copy Result -->
+                            <button class="btn btn-sm btn-outline-primary" id="copy-result-btn">
+                                <i class="bi bi-copy me-1"></i> Copy Result
+                            </button>
+                            <!-- Speak Result -->
+                            <button class="btn btn-sm btn-outline-secondary" id="speak-result-btn">
+                                <i class="bi bi-volume-up me-1"></i> Read Aloud
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Info Column -->
+        <div class="col-lg-4">
+            <div class="card border-0 p-4 mb-4 shadow-sm">
+                <h5 class="fw-bold mb-3">Formula & Guidelines</h5>
+                {% block calc_info %}{% endblock %}
+            </div>
+            
+            <!-- Quick Features -->
+            <div class="card border-0 p-4 shadow-sm bg-light">
+                <h6 class="fw-bold mb-3"><i class="bi bi-info-circle text-primary me-2"></i>Calculation Tips</h6>
+                <ul class="list-unstyled mb-0 small text-muted d-flex flex-column gap-2">
+                    <li><i class="bi bi-check-circle-fill text-success me-2"></i>Double check all input fields.</li>
+                    <li><i class="bi bi-check-circle-fill text-success me-2"></i>Keyboard navigation & accessibility ready.</li>
+                    {% if not user.is_authenticated %}
+                        <li><i class="bi bi-exclamation-circle-fill text-warning me-2"></i><a href="{% url 'accounts:login' %}" class="text-decoration-none">Login</a> to automatically save calculation history.</li>
+                    {% else %}
+                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>Calculation saved to history.</li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const calcForm = document.getElementById('calc-form');
+    const calculateBtn = document.getElementById('calculate-btn');
+    const resetBtn = document.getElementById('reset-btn');
+    const errorAlert = document.getElementById('error-alert');
+    const errorMessage = document.getElementById('error-message');
+    const resultContainer = document.getElementById('result-container');
+    const resultDisplay = document.getElementById('result-display');
+    const resultDetails = document.getElementById('result-details');
+    const copyBtn = document.getElementById('copy-result-btn');
+    const speakBtn = document.getElementById('speak-result-btn');
+
+    // Get CSRF Token helper
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    const csrftoken = getCookie('csrftoken');
+
+    // Display error helper
+    window.showCalcError = function(msg) {
+        errorMessage.textContent = msg;
+        errorAlert.classList.remove('d-none');
+        resultContainer.classList.add('d-none');
+    };
+
+    // Hide error helper
+    window.hideCalcError = function() {
+        errorAlert.classList.add('d-none');
+    };
+
+    // Show result helper
+    window.showCalcResult = function(primaryVal, detailsHtml, expressionSummary) {
+        hideCalcError();
+        resultDisplay.textContent = primaryVal;
+        if (resultDetails) {
+            resultDetails.innerHTML = detailsHtml || '';
+        }
+        resultContainer.classList.remove('d-none');
+
+        // Smooth slide up animation trigger
+        resultContainer.style.animation = 'none';
+        resultContainer.offsetHeight; // trigger reflow
+        resultContainer.style.animation = null;
+
+        // Auto save to history via background AJAX
+        if (expressionSummary) {
+            saveToHistory(expressionSummary, primaryVal);
+        }
+    };
+
+    // Save calculation history to DB
+    function saveToHistory(expr, res) {
+        fetch('/history/save/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrftoken,
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({
+                calculator_name: "{{ calculator_name }}",
+                expression: expr,
+                result: res
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            console.log('Calculation saved:', data);
+        })
+        .catch(error => console.error('Error saving history:', error));
+    }
+
+    // Reset fields
+    resetBtn.addEventListener('click', function() {
+        calcForm.reset();
+        errorAlert.classList.add('d-none');
+        resultContainer.classList.add('d-none');
+        
+        // Custom reset hook for child templates if defined
+        if (typeof window.onCalcReset === 'function') {
+            window.onCalcReset();
+        }
+    });
+
+    // Copy to clipboard
+    copyBtn.addEventListener('click', function() {
+        const textToCopy = resultDisplay.textContent;
+        navigator.clipboard.writeText(textToCopy).then(() => {
+            const originalText = copyBtn.innerHTML;
+            copyBtn.innerHTML = '<i class="bi bi-check-lg me-1"></i> Copied!';
+            setTimeout(() => {
+                copyBtn.innerHTML = originalText;
+            }, 1500);
+        });
+    });
+
+    // Speak aloud using SpeechSynthesis
+    speakBtn.addEventListener('click', function() {
+        const textToSpeak = `The result is ${resultDisplay.textContent}. ${resultDetails ? resultDetails.textContent : ''}`;
+        window.speechSynthesis.cancel(); // stop current speak
+        const utterance = new SpeechSynthesisUtterance(textToSpeak);
+        utterance.lang = 'en-US';
+        window.speechSynthesis.speak(utterance);
+    });
+
+    // Handle Form Submit
+    calcForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        hideCalcError();
+        if (typeof window.performCalculation === 'function') {
+            window.performCalculation();
+        }
+    });
+});
+</script>
+{% block calc_script %}{% endblock %}
+{% endblock %}

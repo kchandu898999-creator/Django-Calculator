@@ -1,0 +1,70 @@
+{% extends 'calculators/base_calculator.html' %}
+
+{% block calc_inputs %}
+<div class="mb-3">
+    <label for="conv-val" class="form-label fw-semibold">Value to Convert</label>
+    <input type="number" id="conv-val" class="form-control" placeholder="e.g., 100" step="any" value="100">
+</div>
+<div class="row g-3">
+    <div class="col-md-6 mb-3">
+        <label for="conv-from" class="form-label fw-semibold">From Unit</label>
+        <select id="conv-from" class="form-select">
+            <option value="mps">Meters per Second (m/s)</option>
+            <option value="kmh">Kilometers per Hour (km/h)</option>
+            <option value="mph" selected>Miles per Hour (mph)</option>
+            <option value="knots">Knots (kt)</option>
+        </select>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label for="conv-to" class="form-label fw-semibold">To Unit</label>
+        <select id="conv-to" class="form-select">
+            <option value="mps">Meters per Second (m/s)</option>
+            <option value="kmh" selected>Kilometers per Hour (km/h)</option>
+            <option value="mph">Miles per Hour (mph)</option>
+            <option value="knots">Knots (kt)</option>
+        </select>
+    </div>
+</div>
+{% endblock %}
+
+{% block calc_info %}
+<p class="small text-muted">A speed converter translates velocity figures across standard transportation units.</p>
+{% endblock %}
+
+{% block calc_script %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const valInput = document.getElementById('conv-val');
+    const fromSelect = document.getElementById('conv-from');
+    const toSelect = document.getElementById('conv-to');
+
+    // Sourced in meters per second (mps) base
+    const speedFactors = {
+        mps: 1.0,
+        kmh: 0.277777778,
+        mph: 0.44704,
+        knots: 0.514444444
+    };
+
+    window.performCalculation = function() {
+        const val = parseFloat(valInput.value);
+        const from = fromSelect.value;
+        const to = toSelect.value;
+
+        if (isNaN(val)) {
+            showCalcError('Please enter a valid numeric value.');
+            return;
+        }
+
+        const valInMPS = val * speedFactors[from];
+        const converted = valInMPS / speedFactors[to];
+
+        const expr = `${val} ${from} to ${to}`;
+        const res = `${parseFloat(converted.toFixed(6))} ${to}`;
+        const details = `<strong>${val} ${fromSelect.options[fromSelect.selectedIndex].text}</strong> is equal to <strong>${converted.toFixed(6)} ${toSelect.options[toSelect.selectedIndex].text}</strong>.`;
+
+        showCalcResult(res, details, expr);
+    };
+});
+</script>
+{% endblock %}

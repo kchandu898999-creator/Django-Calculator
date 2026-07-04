@@ -1,0 +1,113 @@
+{% extends 'calculators/base_calculator.html' %}
+
+{% block calc_inputs %}
+<div class="row g-3">
+    <div class="col-md-6 mb-3">
+        <label for="uuid-version" class="form-label fw-semibold">UUID Version</label>
+        <select id="uuid-version" class="form-select">
+            <option value="v4" selected>Version 4 (Random)</option>
+            <option value="v1">Version 1 (Time-based)</option>
+        </select>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label for="uuid-quantity" class="form-label fw-semibold">Quantity</label>
+        <select id="uuid-quantity" class="form-select">
+            <option value="1">1</option>
+            <option value="5" selected>5</option>
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="50">50</option>
+        </select>
+    </div>
+</div>
+<div class="mb-3">
+    <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="uuid-uppercase">
+        <label class="form-check-label fw-semibold text-muted" for="uuid-uppercase">Uppercase UUID letters</label>
+    </div>
+</div>
+{% endblock %}
+
+{% block calc_info %}
+<p class="small text-muted">A Universally Unique Identifier (UUID) generator issues 128-bit numbers. Version 4 utilizes cryptographically random bytes, while Version 1 is derived from the current timestamp and MAC address.</p>
+{% endblock %}
+
+{% block calc_script %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const versionSelect = document.getElementById('uuid-version');
+    const quantitySelect = document.getElementById('uuid-quantity');
+    const upperCheck = document.getElementById('uuid-uppercase');
+
+    // Helper: generate v4 UUID
+    function generateUUIDv4() {
+        return ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g, c =>
+            (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)
+        );
+    }
+
+    // Helper: generate v1 UUID
+    function generateUUIDv1() {
+        // Simple client-side mock of v1 UUID using time
+        let d = new Date().getTime();
+        let d2 = (performance && performance.now && (performance.now()*1000)) || 0;
+        return 'xxxxxxxx-xxxx-1xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+            let r = Math.random() * 16;
+            if(d > 0){
+                r = (d + r)%16 | 0;
+                d = Math.floor(d/16);
+            } else {
+                r = (d2 + r)%16 | 0;
+                d2 = Math.floor(d2/16);
+            }
+            return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+        });
+    }
+
+    window.performCalculation = function() {
+        const version = versionSelect.value;
+        const quantity = parseInt(quantitySelect.value);
+        const makeUpper = upperCheck.checked;
+
+        let uuids = [];
+        for (let i = 0; i < quantity; i++) {
+            let uuid = version === 'v4' ? generateUUIDv4() : generateUUIDv1();
+            if (makeUpper) {
+                uuid = uuid.toUpperCase();
+            }
+            uuids.push(uuid);
+        }
+
+        const res = uuids[0]; // primary output is the first UUID
+        const fullList = uuids.join('\n');
+
+        const expr = `Generated ${quantity} UUID ${version.toUpperCase()} values`;
+        const details = `
+            UUID Version: <strong>${version.toUpperCase()}</strong><br>
+            Quantity: <strong>${quantity}</strong><br>
+            <hr>
+            <h6 class="fw-bold mb-2">All Generated UUIDs:</h6>
+            <pre class="bg-light p-3 rounded font-monospace small" style="text-align: left; word-break: break-all;">${fullList}</pre>
+        `;
+
+        showCalcResult(res, details, expr);
+        
+        // Custom copy implementation overriden: copies all generated UUIDs
+        const copyBtn = document.getElementById('copy-result-btn');
+        if (copyBtn) {
+            const originalClick = copyBtn.onclick;
+            copyBtn.onclick = function(e) {
+                e.preventDefault();
+                navigator.clipboard.writeText(fullList).then(() => {
+                    const originalText = copyBtn.innerHTML;
+                    copyBtn.innerHTML = '<i class="bi bi-check-lg me-1"></i> Copied All!';
+                    setTimeout(() => {
+                        copyBtn.innerHTML = originalText;
+                    }, 1500);
+                });
+            };
+        }
+    };
+});
+</script>
+{% endblock %}

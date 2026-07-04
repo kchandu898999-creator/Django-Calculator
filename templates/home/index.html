@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}SmartCalc.ai | The Ultimate SaaS Calculator Suite{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Hero Section -->
+    <div class="row align-items-center justify-content-between py-5 mb-5">
+        <div class="col-lg-6 mb-5 mb-lg-0 text-center text-lg-start">
+            <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold mb-4 animate-pulse">
+                <i class="bi bi-sparkles me-1 text-warning"></i> Now Powered by Voice Recognition
+            </span>
+            <h1 class="display-3 fw-extrabold tracking-tight mb-4 text-dark" style="font-weight: 800; line-height: 1.15;">
+                Calculate <span style="background: linear-gradient(135deg, #6366f1 0%, #06b6d4 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Smarter</span>,<br>Not Harder.
+            </h1>
+            <p class="lead text-muted mb-5" style="font-size: 1.15rem; line-height: 1.6;">
+                SmartCalc.ai is a commercial-grade, multi-suite calculator suite offering finance projections, unit converters, developer utilities, student tools, and a basic scientific engine with built-in voice commands and calculation history.
+            </p>
+            <div class="d-flex flex-wrap justify-content-center justify-content-lg-start gap-3">
+                <a href="{% if user.is_authenticated %}{% url 'dashboard:home' %}{% else %}{% url 'accounts:register' %}{% endif %}" class="btn btn-lg btn-primary px-5 py-3 shadow-lg rounded-pill">
+                    <i class="bi bi-rocket-takeoff-fill me-2"></i> Get Started Free
+                </a>
+                <a href="{% url 'calculators:basic' %}" class="btn btn-lg btn-outline-primary px-5 py-3 rounded-pill">
+                    Try Basic Calc
+                </a>
+            </div>
+        </div>
+        
+        <!-- Interactive Hero Visual -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-2xl p-4 p-md-5 rounded-4 position-relative overflow-hidden" style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border: 1px solid rgba(255, 255, 255, 0.1) !important;">
+                <div class="position-absolute top-0 end-0 bg-primary bg-opacity-10 rounded-circle" style="width: 150px; height: 150px; filter: blur(50px);"></div>
+                
+                <div class="text-center mb-4">
+                    <div class="bg-white bg-opacity-10 text-white rounded-4 d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px; backdrop-filter: blur(10px);">
+                        <i class="bi bi-mic-fill display-5 text-indigo-400 pulse-mic"></i>
+                    </div>
+                    <h4 class="fw-bold text-white mb-2">Hands-Free Calculations</h4>
+                    <p class="text-white opacity-75 small px-md-4">Activate voice control and speak naturally to run math calculations in real time.</p>
+                </div>
+
+                <div class="alert bg-white bg-opacity-10 border-0 text-white text-start mb-0 rounded-3">
+                    <div class="d-flex gap-2">
+                        <i class="bi bi-quote fs-4 text-indigo-400"></i>
+                        <div class="small">
+                            Try speaking:<br>
+                            <strong>"Calculate: seventy-five times twelve divided by three"</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Categories Grid -->
+    <div class="py-5 mb-5">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold text-dark mb-2">Explore 37 Professional Calculators</h2>
+            <p class="text-muted">A comprehensive workspace categorized to optimize your productivity workflow.</p>
+        </div>
+        
+        <div class="row g-4">
+            <!-- Finance -->
+            <div class="col-md-4">
+                <div class="card h-100 border-0 p-4 shadow-sm hover-up">
+                    <div class="bg-success bg-opacity-10 text-success p-3 rounded-4 d-inline-block mb-4" style="width: fit-content;">
+                        <i class="bi bi-cash-coin fs-2"></i>
+                    </div>
+                    <h4 class="fw-bold text-dark mb-2">Finance Projections</h4>
+                    <p class="text-muted small">SIP, Loan, FD, RD calculators and Amortization Schedules designed for modern investors.</p>
+                </div>
+            </div>
+            <!-- Converters -->
+            <div class="col-md-4">
+                <div class="card h-100 border-0 p-4 shadow-sm hover-up">
+                    <div class="bg-primary bg-opacity-10 text-primary p-3 rounded-4 d-inline-block mb-4" style="width: fit-content;">
+                        <i class="bi bi-arrow-left-right fs-2"></i>
+                    </div>
+                    <h4 class="fw-bold text-dark mb-2">Unit Converters</h4>
+                    <p class="text-muted small">Convert values across length, weight, speed, volume, area, time and digital data formats.</p>
+                </div>
+            </div>
+            <!-- Dev Tools -->
+            <div class="col-md-4">
+                <div class="card h-100 border-0 p-4 shadow-sm hover-up">
+                    <div class="bg-dark bg-opacity-10 text-dark p-3 rounded-4 d-inline-block mb-4" style="width: fit-content;">
+                        <i class="bi bi-code-slash fs-2"></i>
+                    </div>
+                    <h4 class="fw-bold text-dark mb-2">Developer Tools</h4>
+                    <p class="text-muted small">Cryptographic hash builders, random UUID generation, secure passwords, and JSON validators.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

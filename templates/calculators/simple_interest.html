@@ -1,0 +1,94 @@
+{% extends 'calculators/base_calculator.html' %}
+
+{% block calc_inputs %}
+<div class="mb-3">
+    <label for="si-principal" class="form-label fw-semibold">Principal Investment ($)</label>
+    <div class="input-group">
+        <span class="input-group-text">$</span>
+        <input type="number" id="si-principal" class="form-control" placeholder="e.g., 10000" min="0">
+    </div>
+</div>
+<div class="row g-3">
+    <div class="col-md-6 mb-3">
+        <label for="si-rate" class="form-label fw-semibold">Interest Rate (% per annum)</label>
+        <input type="number" id="si-rate" class="form-control" placeholder="e.g., 6.5" step="any" min="0">
+    </div>
+    <div class="col-md-6 mb-3">
+        <label for="si-time" class="form-label fw-semibold">Time Period</label>
+        <div class="input-group">
+            <input type="number" id="si-time" class="form-control" placeholder="e.g., 3" min="1" step="any">
+            <select id="si-time-type" class="form-select" style="max-width: 100px;">
+                <option value="years">Years</option>
+                <option value="months">Months</option>
+                <option value="days">Days</option>
+            </select>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block calc_info %}
+<p class="small text-muted">Simple interest computes interest solely on the original principal sum of money deposited or borrowed, ignoring compounding growth.</p>
+<h6 class="fw-bold small">Formula:</h6>
+<ul class="small text-muted ps-3">
+    <li><code>Interest = (P * R * T) / 100</code></li>
+    <li>Where:
+        <br><code>P</code> = Principal amount
+        <br><code>R</code> = Annual interest rate (%)
+        <br><code>T</code> = Time in years (months divided by 12, days divided by 365)
+    </li>
+</ul>
+{% endblock %}
+
+{% block calc_script %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const prInput = document.getElementById('si-principal');
+    const rateInput = document.getElementById('si-rate');
+    const timeInput = document.getElementById('si-time');
+    const timeTypeSelect = document.getElementById('si-time-type');
+
+    window.performCalculation = function() {
+        const principal = parseFloat(prInput.value);
+        const rate = parseFloat(rateInput.value);
+        let timeVal = parseFloat(timeInput.value);
+        const timeType = timeTypeSelect.value;
+
+        if (isNaN(principal) || principal <= 0) {
+            showCalcError('Please enter a valid principal amount.');
+            return;
+        }
+        if (isNaN(rate) || rate < 0) {
+            showCalcError('Please enter a valid interest rate.');
+            return;
+        }
+        if (isNaN(timeVal) || timeVal <= 0) {
+            showCalcError('Please enter a valid time period.');
+            return;
+        }
+
+        // Convert time to years
+        let years = timeVal;
+        if (timeType === 'months') {
+            years = timeVal / 12;
+        } else if (timeType === 'days') {
+            years = timeVal / 365;
+        }
+
+        const interest = (principal * rate * years) / 100;
+        const totalValue = principal + interest;
+
+        const expr = `Principal: $${principal.toLocaleString()}, Rate: ${rate}%, Time: ${timeVal} ${timeType}`;
+        const res = `$${totalValue.toFixed(2)}`;
+
+        const details = `
+            Principal Investment: <strong>$${principal.toLocaleString()}</strong><br>
+            Interest Accrued: <strong>$${interest.toFixed(2)}</strong><br>
+            Total Maturity Value: <strong>$${totalValue.toFixed(2)}</strong>
+        `;
+
+        showCalcResult(res, details, expr);
+    };
+});
+</script>
+{% endblock %}

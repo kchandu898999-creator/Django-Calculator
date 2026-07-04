@@ -1,0 +1,82 @@
+{% extends 'calculators/base_calculator.html' %}
+
+{% block calc_inputs %}
+<div class="mb-3">
+    <label for="b64-text" class="form-label fw-semibold">Input String</label>
+    <textarea id="b64-text" class="form-control" rows="5" placeholder="Enter text or base64 code here..."></textarea>
+</div>
+<div class="mb-3">
+    <label class="form-label fw-semibold d-block">Action Mode</label>
+    <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="b64-mode" id="b64-encode" value="encode" checked>
+        <label class="form-check-label fw-semibold" for="b64-encode">Encode Plain Text to Base64</label>
+    </div>
+    <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="b64-mode" id="b64-decode" value="decode">
+        <label class="form-check-label fw-semibold" for="b64-decode">Decode Base64 to Plain Text</label>
+    </div>
+</div>
+{% endblock %}
+
+{% block calc_info %}
+<p class="small text-muted">A Base64 encoder/decoder converts binary data or standard ASCII strings into standard Base64 safe characters (using A-Z, a-z, 0-9, +, /, and = padding) or restores encoded signals back to plain text format.</p>
+{% endblock %}
+
+{% block calc_script %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const textInput = document.getElementById('b64-text');
+
+    window.performCalculation = function() {
+        const text = textInput.value.trim();
+        const isEncode = document.getElementById('b64-encode').checked;
+
+        if (!text) {
+            showCalcError('Please enter some text to process.');
+            return;
+        }
+
+        let result = '';
+        let expr = '';
+        let details = '';
+
+        try {
+            if (isEncode) {
+                // Unicode-safe Base64 encode in JavaScript:
+                // btoa handles ASCII, so we encode UTF-8 bytes first.
+                const bytes = new TextEncoder().encode(text);
+                const binaryString = Array.from(bytes, byte => String.fromCharCode(byte)).join('');
+                result = btoa(binaryString);
+                
+                expr = `Base64 encode: ${text.substring(0, 15)}...`;
+                details = `
+                    Operation: <strong>Encoding (Plain Text → Base64)</strong><br>
+                    Original Length: <strong>${text.length} characters</strong><br>
+                    Encoded Length: <strong>${result.length} characters</strong>
+                `;
+            } else {
+                // Validate and decode
+                // Decode UTF-8 bytes correctly
+                const binaryString = atob(text);
+                const bytes = new Uint8Array(binaryString.length);
+                for (let i = 0; i < binaryString.length; i++) {
+                    bytes[i] = binaryString.charCodeAt(i);
+                }
+                result = new TextDecoder().decode(bytes);
+
+                expr = `Base64 decode: ${text.substring(0, 15)}...`;
+                details = `
+                    Operation: <strong>Decoding (Base64 → Plain Text)</strong><br>
+                    Encoded Length: <strong>${text.length} characters</strong><br>
+                    Decoded Length: <strong>${result.length} characters</strong>
+                `;
+            }
+
+            showCalcResult(result, details, expr);
+        } catch (err) {
+            showCalcError(`Base64 Conversion Error: Invalid base-64 encoded string format.`);
+        }
+    };
+});
+</script>
+{% endblock %}

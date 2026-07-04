@@ -1,0 +1,85 @@
+{% extends 'calculators/base_calculator.html' %}
+
+{% block calc_inputs %}
+<div class="mb-3">
+    <label for="conv-val" class="form-label fw-semibold">Data Size to Convert</label>
+    <input type="number" id="conv-val" class="form-control" placeholder="e.g., 1024" step="any" value="1">
+</div>
+<div class="row g-3 mb-3">
+    <div class="col-md-6 mb-3">
+        <label for="conv-from" class="form-label fw-semibold">From Unit</label>
+        <select id="conv-from" class="form-select">
+            <option value="b">Bytes (B)</option>
+            <option value="kb">Kilobytes (KB / base-10)</option>
+            <option value="kib">Kibibytes (KiB / base-2)</option>
+            <option value="mb">Megabytes (MB / base-10)</option>
+            <option value="mib">Mebibytes (MiB / base-2)</option>
+            <option value="gb" selected>Gigabytes (GB / base-10)</option>
+            <option value="gib">Gibibytes (GiB / base-2)</option>
+            <option value="tb">Terabytes (TB / base-10)</option>
+            <option value="tib">Tebibytes (TiB / base-2)</option>
+        </select>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label for="conv-to" class="form-label fw-semibold">To Unit</label>
+        <select id="conv-to" class="form-select">
+            <option value="b">Bytes (B)</option>
+            <option value="kb">Kilobytes (KB / base-10)</option>
+            <option value="kib">Kibibytes (KiB / base-2)</option>
+            <option value="mb" selected>Megabytes (MB / base-10)</option>
+            <option value="mib">Mebibytes (MiB / base-2)</option>
+            <option value="gb">Gigabytes (GB / base-10)</option>
+            <option value="gib">Gibibytes (GiB / base-2)</option>
+            <option value="tb">Terabytes (TB / base-10)</option>
+            <option value="tib">Tebibytes (TiB / base-2)</option>
+        </select>
+    </div>
+</div>
+{% endblock %}
+
+{% block calc_info %}
+<p class="small text-muted">A data storage converter translates between storage size units. It handles standard decimal units (factors of 1000) and standard binary units (factors of 1024).</p>
+{% endblock %}
+
+{% block calc_script %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const valInput = document.getElementById('conv-val');
+    const fromSelect = document.getElementById('conv-from');
+    const toSelect = document.getElementById('conv-to');
+
+    // Sourced in Bytes (b) base
+    const dataFactors = {
+        b: 1.0,
+        kb: 1000.0,
+        kib: 1024.0,
+        mb: 1000000.0,
+        mib: 1048576.0, // 1024^2
+        gb: 1000000000.0,
+        gib: 1073741824.0, // 1024^3
+        tb: 1000000000000.0,
+        tib: 1099511627776.0 // 1024^4
+    };
+
+    window.performCalculation = function() {
+        const val = parseFloat(valInput.value);
+        const from = fromSelect.value;
+        const to = toSelect.value;
+
+        if (isNaN(val)) {
+            showCalcError('Please enter a valid numeric value.');
+            return;
+        }
+
+        const valInBytes = val * dataFactors[from];
+        const converted = valInBytes / dataFactors[to];
+
+        const expr = `${val} ${from} to ${to}`;
+        const res = `${parseFloat(converted.toFixed(8))} ${to.toUpperCase()}`;
+        const details = `<strong>${val} ${fromSelect.options[fromSelect.selectedIndex].text}</strong> is equal to <strong>${converted} ${toSelect.options[toSelect.selectedIndex].text}</strong>.`;
+
+        showCalcResult(res, details, expr);
+    };
+});
+</script>
+{% endblock %}

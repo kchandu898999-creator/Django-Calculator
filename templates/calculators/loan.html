@@ -1,0 +1,140 @@
+{% extends 'calculators/base_calculator.html' %}
+
+{% block calc_inputs %}
+<div class="mb-3">
+    <label for="loan-amount" class="form-label fw-semibold">Loan Principal Amount ($)</label>
+    <div class="input-group">
+        <span class="input-group-text">$</span>
+        <input type="number" id="loan-amount" class="form-control" placeholder="e.g., 100000" min="0">
+    </div>
+</div>
+<div class="row g-3">
+    <div class="col-md-6 mb-3">
+        <label for="loan-rate" class="form-label fw-semibold">Interest Rate (% p.a.)</label>
+        <input type="number" id="loan-rate" class="form-control" placeholder="e.g., 7.5" step="any" min="0">
+    </div>
+    <div class="col-md-6 mb-3">
+        <label for="loan-years" class="form-label fw-semibold">Tenure (Years)</label>
+        <input type="number" id="loan-years" class="form-control" placeholder="e.g., 15" min="1">
+    </div>
+</div>
+{% endblock %}
+
+{% block calc_info %}
+<p class="small text-muted">A loan calculator determines monthly repayments and builds a complete amortization schedule illustrating interest vs principal payment splits over time.</p>
+<h6 class="fw-bold small">Includes:</h6>
+<ul class="small text-muted ps-3">
+    <li>Monthly EMI payment</li>
+    <li>Total interest paid</li>
+    <li>Amortization Schedule tables</li>
+</ul>
+{% endblock %}
+
+{% block calc_script %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const amtInput = document.getElementById('loan-amount');
+    const rateInput = document.getElementById('loan-rate');
+    const yearsInput = document.getElementById('loan-years');
+
+    window.performCalculation = function() {
+        const principal = parseFloat(amtInput.value);
+        const rate = parseFloat(rateInput.value);
+        const years = parseFloat(yearsInput.value);
+
+        if (isNaN(principal) || principal <= 0) {
+            showCalcError('Please enter a valid loan amount.');
+            return;
+        }
+        if (isNaN(rate) || rate < 0) {
+            showCalcError('Please enter a valid interest rate.');
+            return;
+        }
+        if (isNaN(years) || years <= 0) {
+            showCalcError('Please enter a valid tenure in years.');
+            return;
+        }
+
+        const months = years * 12;
+        let emi = 0;
+        let totalPayment = 0;
+        let totalInterest = 0;
+
+        if (rate === 0) {
+            emi = principal / months;
+            totalPayment = principal;
+        } else {
+            const r = rate / 12 / 100;
+            emi = (principal * r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1);
+            totalPayment = emi * months;
+            totalInterest = totalPayment - principal;
+        }
+
+        // Build amortization schedule
+        let balance = principal;
+        const r = rate / 12 / 100;
+        let scheduleHtml = `
+            <div class="mt-4">
+                <h6 class="fw-bold mb-3">Amortization Schedule (Yearly Summary)</h6>
+                <div class="table-responsive" style="max-height: 250px; overflow-y: auto;">
+                    <table class="table table-sm table-hover align-middle small text-muted">
+                        <thead>
+                            <tr>
+                                <th>Year</th>
+                                <th>Interest Paid</th>
+                                <th>Principal Paid</th>
+                                <th>Ending Balance</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+        `;
+
+        let yearlyInterest = 0;
+        let yearlyPrincipal = 0;
+
+        for (let m = 1; m <= months; m++) {
+            const interestPaid = balance * r;
+            const principalPaid = emi - interestPaid;
+            balance -= principalPaid;
+
+            yearlyInterest += interestPaid;
+            yearlyPrincipal += principalPaid;
+
+            if (m % 12 === 0 || m === months) {
+                const yearNum = Math.ceil(m / 12);
+                scheduleHtml += `
+                    <tr>
+                        <td>Year ${yearNum}</td>
+                        <td>$${yearlyInterest.toFixed(2)}</td>
+                        <td>$${yearlyPrincipal.toFixed(2)}</td>
+                        <td>$${Math.max(0, balance).toFixed(2)}</td>
+                    </tr>
+                `;
+                yearlyInterest = 0;
+                yearlyPrincipal = 0;
+            }
+        }
+
+        scheduleHtml += `
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+
+        const expr = `Principal: $${principal.toLocaleString()}, Rate: ${rate}%, Tenure: ${years} yrs`;
+        const res = `$${emi.toFixed(2)}/mo`;
+
+        const details = `
+            Monthly Payment (EMI): <strong>$${emi.toFixed(2)}</strong><br>
+            Total Principal Paid: <strong>$${principal.toLocaleString()}</strong><br>
+            Total Interest Paid: <strong>$${totalInterest.toFixed(2)}</strong><br>
+            Total Payment: <strong>$${totalPayment.toFixed(2)}</strong>
+            ${scheduleHtml}
+        `;
+
+        showCalcResult(res, details, expr);
+    };
+});
+</script>
+{% endblock %}

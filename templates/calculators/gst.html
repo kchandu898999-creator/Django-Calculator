@@ -1,0 +1,122 @@
+{% extends 'calculators/base_calculator.html' %}
+
+{% block calc_inputs %}
+<div class="row g-3">
+    <div class="col-md-6 mb-3">
+        <label for="gst-amount" class="form-label fw-semibold">Base Amount ($)</label>
+        <input type="number" id="gst-amount" class="form-control" placeholder="e.g., 500" step="any" min="0">
+    </div>
+    <div class="col-md-6 mb-3">
+        <label for="gst-rate" class="form-label fw-semibold">GST Rate (%)</label>
+        <select id="gst-rate" class="form-select">
+            <option value="5">5% (Essential Goods)</option>
+            <option value="12">12% (Standard)</option>
+            <option value="18" selected>18% (Standard Services)</option>
+            <option value="28">28% (Luxury Items)</option>
+            <option value="custom">Custom Rate</option>
+        </select>
+    </div>
+</div>
+<div class="mb-3 d-none" id="custom-gst-container">
+    <label for="custom-gst-rate" class="form-label fw-semibold">Custom GST Rate (%)</label>
+    <input type="number" id="custom-gst-rate" class="form-control" placeholder="e.g., 15" step="any" min="0" max="100">
+</div>
+<div class="mb-3">
+    <label class="form-label fw-semibold d-block">Tax Mode</label>
+    <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="gst-action" id="gst-add" value="add" checked>
+        <label class="form-check-label fw-semibold" for="gst-add">Add GST (Inclusive)</label>
+    </div>
+    <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="gst-action" id="gst-remove" value="remove">
+        <label class="form-check-label fw-semibold" for="gst-remove">Remove GST (Exclusive)</label>
+    </div>
+</div>
+{% endblock %}
+
+{% block calc_info %}
+<p class="small text-muted">A GST (Goods and Services Tax) calculator helps compute taxes added to products or extract net costs from total gross pricing.</p>
+<h6 class="fw-bold small">Formulas:</h6>
+<ul class="small text-muted ps-3">
+    <li><strong>Add GST</strong>:
+        <br><code>GST Amount = Base * (Rate / 100)</code>
+        <br><code>Total = Base + GST Amount</code>
+    </li>
+    <li><strong>Remove GST</strong>:
+        <br><code>Base Price = Total / (1 + Rate/100)</code>
+        <br><code>GST Amount = Total - Base Price</code>
+    </li>
+    <li>Note: Under regional rules (e.g. GST in India), GST is split 50/50 between <strong>CGST</strong> (Central) and <strong>SGST</strong> (State).</li>
+</ul>
+{% endblock %}
+
+{% block calc_script %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const amountInput = document.getElementById('gst-amount');
+    const rateSelect = document.getElementById('gst-rate');
+    const customRateContainer = document.getElementById('custom-gst-container');
+    const customRateInput = document.getElementById('custom-gst-rate');
+
+    rateSelect.addEventListener('change', function() {
+        if (this.value === 'custom') {
+            customRateContainer.classList.remove('d-none');
+            customRateInput.focus();
+        } else {
+            customRateContainer.classList.add('d-none');
+        }
+    });
+
+    window.performCalculation = function() {
+        const amount = parseFloat(amountInput.value);
+        let rate = 18;
+
+        if (rateSelect.value === 'custom') {
+            rate = parseFloat(customRateInput.value);
+        } else {
+            rate = parseFloat(rateSelect.value);
+        }
+
+        if (isNaN(amount) || amount < 0) {
+            showCalcError('Please enter a valid base amount.');
+            return;
+        }
+        if (isNaN(rate) || rate < 0 || rate > 100) {
+            showCalcError('Please enter a valid GST rate percentage (0 to 100).');
+            return;
+        }
+
+        const isAdd = document.getElementById('gst-add').checked;
+        let gstAmount = 0;
+        let basePrice = 0;
+        let finalAmount = 0;
+
+        if (isAdd) {
+            basePrice = amount;
+            gstAmount = amount * (rate / 100);
+            finalAmount = amount + gstAmount;
+        } else {
+            finalAmount = amount;
+            basePrice = amount / (1 + (rate / 100));
+            gstAmount = amount - basePrice;
+        }
+
+        const cgst = gstAmount / 2;
+        const sgst = gstAmount / 2;
+
+        const expr = `${isAdd ? 'Add' : 'Remove'} ${rate}% GST to $${amount.toFixed(2)}`;
+        const res = `$${finalAmount.toFixed(2)}`;
+
+        const details = `
+            Base Value: <strong>$${basePrice.toFixed(2)}</strong><br>
+            GST Rate: <strong>${rate}%</strong><br>
+            Total GST Amount: <strong>$${gstAmount.toFixed(2)}</strong><br>
+            <span class="text-muted small">Split: CGST (50%) = <strong>$${cgst.toFixed(2)}</strong>, SGST (50%) = <strong>$${sgst.toFixed(2)}</strong></span><br>
+            Final Value: <strong>$${finalAmount.toFixed(2)}</strong>
+        `;
+
+        showCalcResult(res, details, expr);
+    };
+});
+</script>
+{% endblock %}

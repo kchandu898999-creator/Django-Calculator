@@ -1,0 +1,95 @@
+<nav class="navbar navbar-expand-lg navbar-dark premium-nav sticky-top">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="{% url 'home' %}">
+            <div class="logo-icon bg-white text-primary rounded-3 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+                <i class="bi bi-calculator-fill fs-5 text-indigo-600"></i>
+            </div>
+            <span class="tracking-tight bg-gradient-to-r from-white to-slate-200">SmartCalc.ai</span>
+        </a>
+
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+            aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-1 gap-lg-2">
+                <li class="nav-item">
+                    <a class="nav-link px-3 rounded-pill" href="{% url 'home' %}">
+                        <i class="bi bi-house-door-fill me-1"></i> Home
+                    </a>
+                </li>
+                
+                <!-- Calculators Dropdown -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle px-3 rounded-pill" href="#" id="calcDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-grid-fill me-1"></i> Calculators
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-2xl border-0 rounded-4 mt-2 p-3" aria-labelledby="calcDropdown" style="min-width: 280px; max-height: 400px; overflow-y: auto;">
+                        <li><h6 class="dropdown-header text-uppercase text-xs font-bold text-muted tracking-wider">General & Health</h6></li>
+                        <li><a class="dropdown-item rounded-3" href="{% url 'calculators:basic' %}"><i class="bi bi-calculator text-primary me-2"></i>Basic Calculator</a></li>
+                        <li><a class="dropdown-item rounded-3" href="{% url 'calculators:detail' 'scientific' %}"><i class="bi bi-calculator-fill text-primary me-2"></i>Scientific</a></li>
+                        <li><a class="dropdown-item rounded-3" href="{% url 'calculators:detail' 'bmi' %}"><i class="bi bi-activity text-danger me-2"></i>BMI Calculator</a></li>
+                        <li><a class="dropdown-item rounded-3" href="{% url 'calculators:detail' 'age' %}"><i class="bi bi-egg-fried text-warning me-2"></i>Age Calculator</a></li>
+                        
+                        <li><hr class="dropdown-divider my-2"></li>
+                        <li><h6 class="dropdown-header text-uppercase text-xs font-bold text-muted tracking-wider">Finance Suite</h6></li>
+                        <li><a class="dropdown-item rounded-3" href="{% url 'calculators:detail' 'sip' %}"><i class="bi bi-graph-up-arrow text-success me-2"></i>SIP Calculator</a></li>
+                        <li><a class="dropdown-item rounded-3" href="{% url 'calculators:detail' 'loan' %}"><i class="bi bi-bank text-success me-2"></i>Loan Calculator</a></li>
+                        <li><a class="dropdown-item rounded-3" href="{% url 'calculators:detail' 'emi' %}"><i class="bi bi-calendar-event text-success me-2"></i>EMI Calculator</a></li>
+                        <li><a class="dropdown-item rounded-3" href="{% url 'calculators:detail' 'income_tax' %}"><i class="bi bi-file-earmark-ruled text-success me-2"></i>Income Tax</a></li>
+                        
+                        <li><hr class="dropdown-divider my-2"></li>
+                        <li><h6 class="dropdown-header text-uppercase text-xs font-bold text-muted tracking-wider">Developer & Tools</h6></li>
+                        <li><a class="dropdown-item rounded-3" href="{% url 'calculators:detail' 'password_generator' %}"><i class="bi bi-shield-lock text-dark me-2"></i>Password Generator</a></li>
+                        <li><a class="dropdown-item rounded-3" href="{% url 'calculators:detail' 'json_formatter' %}"><i class="bi bi-braces text-dark me-2"></i>JSON Formatter</a></li>
+                        <li><a class="dropdown-item rounded-3" href="{% url 'calculators:detail' 'base64' %}"><i class="bi bi-shuffle text-dark me-2"></i>Base64 Encoder</a></li>
+
+                        <li><hr class="dropdown-divider my-2"></li>
+                        <li><a class="dropdown-item text-center fw-semibold text-primary rounded-3 bg-light" href="{% if user.is_authenticated %}{% url 'dashboard:home' %}{% else %}{% url 'accounts:login' %}{% endif %}">View All Calculators</a></li>
+                    </ul>
+                </li>
+
+                {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link px-3 rounded-pill" href="{% url 'dashboard:home' %}">
+                            <i class="bi bi-speedometer2 me-1"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link px-3 rounded-pill" href="{% url 'history:list' %}">
+                            <i class="bi bi-clock-history me-1"></i> History
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown ms-lg-2">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center px-3 rounded-pill" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <img src="{{ user_profile.image_url }}" width="32" height="32"
+                                class="navbar-avatar rounded-circle me-2 border border-2 border-white shadow-sm" alt="Navbar avatar">
+                            <span class="fw-semibold text-white">{{ request.user.username }}</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-2xl border-0 rounded-4 mt-2 p-2" aria-labelledby="userDropdown">
+                            <li><a class="dropdown-item rounded-3 d-flex align-items-center gap-2" href="{% url 'profiles:profile' %}">
+                                <i class="bi bi-person-circle text-primary"></i> Profile
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger rounded-3 d-flex align-items-center gap-2" href="{% url 'accounts:logout' %}">
+                                <i class="bi bi-box-arrow-right"></i> Logout
+                            </a></li>
+                        </ul>
+                    </li>
+                {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link px-3 rounded-pill" href="{% url 'accounts:login' %}">
+                            <i class="bi bi-box-arrow-in-right me-1"></i> Login
+                        </a>
+                    </li>
+                    <li class="nav-item ms-lg-2">
+                        <a class="btn btn-light text-primary fw-semibold px-4 rounded-pill shadow-sm" href="{% url 'accounts:register' %}">
+                            Get Started
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>

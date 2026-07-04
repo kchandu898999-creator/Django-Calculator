@@ -1,0 +1,100 @@
+{% extends 'calculators/base_calculator.html' %}
+
+{% block calc_inputs %}
+<div class="mb-3">
+    <label for="emi-amount" class="form-label fw-semibold">Loan Amount (Principal)</label>
+    <div class="input-group">
+        <span class="input-group-text">$</span>
+        <input type="number" id="emi-amount" class="form-control" placeholder="e.g., 50000" min="0">
+    </div>
+</div>
+<div class="row g-3">
+    <div class="col-md-6 mb-3">
+        <label for="emi-rate" class="form-label fw-semibold">Interest Rate (% per annum)</label>
+        <input type="number" id="emi-rate" class="form-control" placeholder="e.g., 8.5" step="any" min="0">
+    </div>
+    <div class="col-md-6 mb-3">
+        <label for="emi-tenure" class="form-label fw-semibold">Tenure</label>
+        <div class="input-group">
+            <input type="number" id="emi-tenure" class="form-control" placeholder="e.g., 5" min="1">
+            <select id="emi-tenure-type" class="form-select" style="max-width: 100px;">
+                <option value="years">Years</option>
+                <option value="months">Months</option>
+            </select>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block calc_info %}
+<p class="small text-muted">An Equal Monthly Installment (EMI) calculator helps estimate monthly payments for reducing balance interest-bearing loans.</p>
+<h6 class="fw-bold small">Formula:</h6>
+<ul class="small text-muted ps-3">
+    <li><code>EMI = [P * r * (1 + r)^n] / [(1 + r)^n - 1]</code></li>
+    <li>Where:
+        <br><code>P</code> = Principal loan amount
+        <br><code>r</code> = Monthly interest rate (Annual / 12 / 100)
+        <br><code>n</code> = Number of monthly installments
+    </li>
+</ul>
+{% endblock %}
+
+{% block calc_script %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const amtInput = document.getElementById('emi-amount');
+    const rateInput = document.getElementById('emi-rate');
+    const tenureInput = document.getElementById('emi-tenure');
+    const tenureTypeSelect = document.getElementById('emi-tenure-type');
+
+    window.performCalculation = function() {
+        const principal = parseFloat(amtInput.value);
+        const rate = parseFloat(rateInput.value);
+        let tenureVal = parseFloat(tenureInput.value);
+        const tenureType = tenureTypeSelect.value;
+
+        if (isNaN(principal) || principal <= 0) {
+            showCalcError('Please enter a valid loan amount.');
+            return;
+        }
+        if (isNaN(rate) || rate < 0) {
+            showCalcError('Please enter a valid interest rate.');
+            return;
+        }
+        if (isNaN(tenureVal) || tenureVal <= 0) {
+            showCalcError('Please enter a valid tenure duration.');
+            return;
+        }
+
+        const totalMonths = tenureType === 'years' ? tenureVal * 12 : tenureVal;
+        
+        let emi = 0;
+        let totalPayment = 0;
+        let totalInterest = 0;
+
+        if (rate === 0) {
+            emi = principal / totalMonths;
+            totalPayment = principal;
+            totalInterest = 0;
+        } else {
+            const monthlyRate = rate / 12 / 100;
+            emi = (principal * monthlyRate * Math.pow(1 + monthlyRate, totalMonths)) / (Math.pow(1 + monthlyRate, totalMonths) - 1);
+            totalPayment = emi * totalMonths;
+            totalInterest = totalPayment - principal;
+        }
+
+        const expr = `Loan: $${principal.toLocaleString()}, Rate: ${rate}%, Tenure: ${tenureVal} ${tenureType}`;
+        const res = `$${emi.toFixed(2)}/mo`;
+
+        const details = `
+            Monthly EMI Payment: <strong>$${emi.toFixed(2)}</strong><br>
+            Principal Amount: <strong>$${principal.toLocaleString()}</strong><br>
+            Total Interest Payable: <strong>$${totalInterest.toFixed(2)}</strong> (${((totalInterest/totalPayment)*100).toFixed(1)}% of total)<br>
+            Total Amount Paid: <strong>$${totalPayment.toFixed(2)}</strong>
+        `;
+
+        showCalcResult(res, details, expr);
+    };
+});
+</script>
+{% endblock %}

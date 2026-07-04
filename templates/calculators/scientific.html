@@ -1,0 +1,171 @@
+{% extends 'calculators/base_calculator.html' %}
+
+{% block calc_inputs %}
+<div class="mb-3">
+    <label for="sci-expression" class="form-label fw-semibold">Math Expression</label>
+    <input type="text" id="sci-expression" class="form-control form-control-lg font-monospace" placeholder="e.g., sin(30) + sqrt(16)" autocomplete="off">
+</div>
+
+<!-- Calculator Keypad -->
+<div class="card bg-light border-0 p-3 mb-3">
+    <div class="row g-2 mb-2">
+        <div class="col"><button type="button" class="btn btn-outline-secondary w-100 py-2 btn-key" data-val="sin(">sin</button></div>
+        <div class="col"><button type="button" class="btn btn-outline-secondary w-100 py-2 btn-key" data-val="cos(">cos</button></div>
+        <div class="col"><button type="button" class="btn btn-outline-secondary w-100 py-2 btn-key" data-val="tan(">tan</button></div>
+        <div class="col"><button type="button" class="btn btn-outline-secondary w-100 py-2 btn-key" data-val="deg">Deg</button></div>
+        <div class="col"><button type="button" class="btn btn-outline-secondary w-100 py-2 btn-key" data-val="rad">Rad</button></div>
+    </div>
+    <div class="row g-2 mb-2">
+        <div class="col"><button type="button" class="btn btn-outline-secondary w-100 py-2 btn-key" data-val="log(">log</button></div>
+        <div class="col"><button type="button" class="btn btn-outline-secondary w-100 py-2 btn-key" data-val="ln(">ln</button></div>
+        <div class="col"><button type="button" class="btn btn-outline-secondary w-100 py-2 btn-key" data-val="sqrt(">√</button></div>
+        <div class="col"><button type="button" class="btn btn-outline-secondary w-100 py-2 btn-key" data-val="^">^</button></div>
+        <div class="col"><button type="button" class="btn btn-outline-secondary w-100 py-2 btn-key" data-val="fact(">!</button></div>
+    </div>
+    <div class="row g-2 mb-2">
+        <div class="col"><button type="button" class="btn btn-outline-dark w-100 py-2 btn-key" data-val="pi">π</button></div>
+        <div class="col"><button type="button" class="btn btn-outline-dark w-100 py-2 btn-key" data-val="e">e</button></div>
+        <div class="col"><button type="button" class="btn btn-outline-dark w-100 py-2 btn-key" data-val="(">(</button></div>
+        <div class="col"><button type="button" class="btn btn-outline-dark w-100 py-2 btn-key" data-val=")">)</button></div>
+        <div class="col"><button type="button" class="btn btn-outline-danger w-100 py-2 btn-key" data-val="backspace">⌫</button></div>
+    </div>
+    <div class="row g-2">
+        <div class="col"><button type="button" class="btn btn-outline-primary w-100 py-2 btn-key" data-val="7">7</button></div>
+        <div class="col"><button type="button" class="btn btn-outline-primary w-100 py-2 btn-key" data-val="8">8</button></div>
+        <div class="col"><button type="button" class="btn btn-outline-primary w-100 py-2 btn-key" data-val="9">9</button></div>
+        <div class="col"><button type="button" class="btn btn-outline-indigo w-100 py-2 btn-key" data-val="/">/</button></div>
+    </div>
+    <div class="row g-2 mt-2">
+        <div class="col"><button type="button" class="btn btn-outline-primary w-100 py-2 btn-key" data-val="4">4</button></div>
+        <div class="col"><button type="button" class="btn btn-outline-primary w-100 py-2 btn-key" data-val="5">5</button></div>
+        <div class="col"><button type="button" class="btn btn-outline-primary w-100 py-2 btn-key" data-val="6">6</button></div>
+        <div class="col"><button type="button" class="btn btn-outline-indigo w-100 py-2 btn-key" data-val="*">*</button></div>
+    </div>
+    <div class="row g-2 mt-2">
+        <div class="col"><button type="button" class="btn btn-outline-primary w-100 py-2 btn-key" data-val="1">1</button></div>
+        <div class="col"><button type="button" class="btn btn-outline-primary w-100 py-2 btn-key" data-val="2">2</button></div>
+        <div class="col"><button type="button" class="btn btn-outline-primary w-100 py-2 btn-key" data-val="3">3</button></div>
+        <div class="col"><button type="button" class="btn btn-outline-indigo w-100 py-2 btn-key" data-val="-">-</button></div>
+    </div>
+    <div class="row g-2 mt-2">
+        <div class="col-6"><button type="button" class="btn btn-outline-primary w-100 py-2 btn-key" data-val="0">0</button></div>
+        <div class="col"><button type="button" class="btn btn-outline-primary w-100 py-2 btn-key" data-val=".">.</button></div>
+        <div class="col"><button type="button" class="btn btn-outline-indigo w-100 py-2 btn-key" data-val="+">+</button></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block calc_info %}
+<p class="small text-muted">A scientific calculator allows for advanced trigonometry, logarithms, power calculations, factorials, and constants.</p>
+<h6 class="fw-bold small">Supported Functions:</h6>
+<ul class="small text-muted ps-3">
+    <li><code>sin(x)</code>, <code>cos(x)</code>, <code>tan(x)</code> (trig functions)</li>
+    <li><code>sqrt(x)</code> (square root)</li>
+    <li><code>log(x)</code> (base-10 log)</li>
+    <li><code>ln(x)</code> (natural log)</li>
+    <li><code>fact(n)</code> (n-factorial, e.g. fact(5) = 120)</li>
+    <li>Constants: <code>pi</code> (3.1415), <code>e</code> (2.7182)</li>
+</ul>
+{% endblock %}
+
+{% block calc_script %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const exprInput = document.getElementById('sci-expression');
+    let angleMode = 'deg'; // 'deg' or 'rad'
+
+    // Keypad event handling
+    document.querySelectorAll('.btn-key').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const val = this.dataset.val;
+            
+            if (val === 'backspace') {
+                exprInput.value = exprInput.value.slice(0, -1);
+            } else if (val === 'deg') {
+                angleMode = 'deg';
+                alert('Angle Mode: Degrees');
+            } else if (val === 'rad') {
+                angleMode = 'rad';
+                alert('Angle Mode: Radians');
+            } else {
+                exprInput.value += val;
+            }
+            exprInput.focus();
+        });
+    });
+
+    // Helper functions for safe evaluation
+    function sin(x) {
+        if (angleMode === 'deg') x = x * Math.PI / 180;
+        return Math.sin(x);
+    }
+    function cos(x) {
+        if (angleMode === 'deg') x = x * Math.PI / 180;
+        return Math.cos(x);
+    }
+    function tan(x) {
+        if (angleMode === 'deg') x = x * Math.PI / 180;
+        return Math.tan(x);
+    }
+    function log(x) {
+        return Math.log10(x);
+    }
+    function ln(x) {
+        return Math.log(x);
+    }
+    function sqrt(x) {
+        return Math.sqrt(x);
+    }
+    function fact(n) {
+        if (n < 0 || !Number.isInteger(n)) return NaN;
+        if (n === 0 || n === 1) return 1;
+        let r = 1;
+        for (let i = 2; i <= n; i++) r *= i;
+        return r;
+    }
+
+    const pi = Math.PI;
+    const e = Math.E;
+
+    window.performCalculation = function() {
+        let expr = exprInput.value.trim();
+        if (!expr) {
+            showCalcError('Please enter a mathematical expression.');
+            return;
+        }
+
+        try {
+            // Replace '^' with '**' for exponentiation
+            let parsedExpr = expr.replace(/\^/g, '**');
+
+            // Evaluate expression
+            // eslint-disable-next-line no-eval
+            let evalFn = new Function('sin', 'cos', 'tan', 'log', 'ln', 'sqrt', 'fact', 'pi', 'e', `return (${parsedExpr});`);
+            let result = evalFn(sin, cos, tan, log, ln, sqrt, fact, pi, e);
+
+            if (isNaN(result) || result === undefined) {
+                showCalcError('Calculation returned NaN or undefined.');
+                return;
+            }
+
+            // Limit decimal places
+            if (typeof result === 'number' && !Number.isInteger(result)) {
+                result = parseFloat(result.toFixed(8));
+            }
+
+            showCalcResult(
+                result.toString(),
+                `Evaluated in <strong>${angleMode.toUpperCase()}</strong> mode.`,
+                expr
+            );
+        } catch (err) {
+            showCalcError('Syntax Error. Verify parentheses and operators.');
+        }
+    };
+
+    window.onCalcReset = function() {
+        exprInput.value = '';
+    };
+});
+</script>
+{% endblock %}

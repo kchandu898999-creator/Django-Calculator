@@ -1,0 +1,259 @@
+{% extends 'base.html' %}
+
+{% block title %}Register{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-7 col-xl-6">
+            <div class="card auth-card border-0">
+                <div class="card-body p-4 p-md-5">
+                    <div class="auth-card-header mb-4">
+                        <div class="auth-icon-wrapper">
+                            <i class="bi bi-person-plus text-white fs-1"></i>
+                        </div>
+                        <h2 class="auth-title mb-2">Create Account</h2>
+                        <p class="auth-subtitle mb-0">Join Smart Calculator today</p>
+                    </div>
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger d-flex align-items-start mb-4" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill me-2 mt-1"></i>
+                            <div>
+                                {% for error in form.non_field_errors %}
+                                    <p class="mb-0">{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <div class="mb-4">
+                            <label for="{{ form.username.id_for_label }}" class="form-label fw-semibold">
+                                <i class="bi bi-person me-2 text-muted"></i>Username
+                            </label>
+                            {{ form.username }}
+                            <div id="username-status" class="small mt-2"></div>
+                            {% if form.username.errors %}
+                                <div class="text-danger small mt-2">
+                                    {% for error in form.username.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="{{ form.email.id_for_label }}" class="form-label fw-semibold">
+                                <i class="bi bi-envelope me-2 text-muted"></i>Email
+                            </label>
+                            {{ form.email }}
+                            {% if form.email.errors %}
+                                <div class="text-danger small mt-2">
+                                    {% for error in form.email.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="{{ form.password1.id_for_label }}" class="form-label fw-semibold">
+                                <i class="bi bi-lock me-2 text-muted"></i>Password
+                            </label>
+                            <div class="input-group">
+                                {{ form.password1 }}
+                                <span class="input-group-text">
+                                    <button type="button" class="password-toggle" id="password-toggle-1">
+                                        <i class="bi bi-eye fs-5"></i>
+                                    </button>
+                                </span>
+                            </div>
+                            <div class="mt-3">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="small text-muted">Password Strength</span>
+                                    <span id="strength-text" class="strength-text text-danger-strong">Weak</span>
+                                </div>
+                                <div class="strength-bar mb-3">
+                                    <div id="strength-fill" class="strength-fill bg-danger" style="width: 25%;"></div>
+                                </div>
+                                <div class="row g-2">
+                                    <div class="col-md-6">
+                                        <div id="req-length" class="requirement-item text-danger-strong">
+                                            <i class="bi bi-x-circle me-2"></i>At least 8 characters
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div id="req-upper" class="requirement-item text-danger-strong">
+                                            <i class="bi bi-x-circle me-2"></i>Uppercase letter
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div id="req-lower" class="requirement-item text-danger-strong">
+                                            <i class="bi bi-x-circle me-2"></i>Lowercase letter
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div id="req-number" class="requirement-item text-danger-strong">
+                                            <i class="bi bi-x-circle me-2"></i>Number
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12">
+                                        <div id="req-special" class="requirement-item text-danger-strong">
+                                            <i class="bi bi-x-circle me-2"></i>Special character
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% if form.password1.errors %}
+                                <div class="text-danger small mt-2">
+                                    {% for error in form.password1.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="{{ form.password2.id_for_label }}" class="form-label fw-semibold">
+                                <i class="bi bi-lock me-2 text-muted"></i>Confirm Password
+                            </label>
+                            <div class="input-group">
+                                {{ form.password2 }}
+                                <span class="input-group-text">
+                                    <button type="button" class="password-toggle" id="password-toggle-2">
+                                        <i class="bi bi-eye fs-5"></i>
+                                    </button>
+                                </span>
+                            </div>
+                            {% if form.password2.errors %}
+                                <div class="text-danger small mt-2">
+                                    {% for error in form.password2.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg w-100 mb-3">
+                            <i class="bi bi-person-check me-2"></i>Create Account
+                        </button>
+                    </form>
+
+                    <div class="text-center">
+                        <p class="text-muted mb-0">
+                            Already have an account?
+                            <a href="{% url 'accounts:login' %}" class="text-decoration-none fw-semibold text-primary">Sign In</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Password toggles
+    const password1 = document.querySelector('#{{ form.password1.id_for_label }}');
+    const password2 = document.querySelector('#{{ form.password2.id_for_label }}');
+    const toggle1 = document.getElementById('password-toggle-1');
+    const toggle2 = document.getElementById('password-toggle-2');
+
+    function setupToggle(input, button) {
+        const icon = button.querySelector('i');
+        button.addEventListener('click', function() {
+            const type = input.type === 'password' ? 'text' : 'password';
+            input.type = type;
+            icon.classList.toggle('bi-eye');
+            icon.classList.toggle('bi-eye-slash');
+        });
+    }
+
+    setupToggle(password1, toggle1);
+    setupToggle(password2, toggle2);
+
+    // Password strength checker
+    const strengthFill = document.getElementById('strength-fill');
+    const strengthText = document.getElementById('strength-text');
+    const reqLength = document.getElementById('req-length');
+    const reqUpper = document.getElementById('req-upper');
+    const reqLower = document.getElementById('req-lower');
+    const reqNumber = document.getElementById('req-number');
+    const reqSpecial = document.getElementById('req-special');
+
+    function updateRequirement(element, isValid) {
+        const icon = element.querySelector('i');
+        if (isValid) {
+            element.classList.remove('text-danger-strong');
+            element.classList.add('text-success-strong');
+            icon.classList.remove('bi-x-circle');
+            icon.classList.add('bi-check-circle-fill');
+        } else {
+            element.classList.remove('text-success-strong');
+            element.classList.add('text-danger-strong');
+            icon.classList.remove('bi-check-circle-fill');
+            icon.classList.add('bi-x-circle');
+        }
+    }
+
+    function updateStrength(password) {
+        let score = 0;
+        const hasLength = password.length >= 8;
+        const hasUpper = /[A-Z]/.test(password);
+        const hasLower = /[a-z]/.test(password);
+        const hasNumber = /[0-9]/.test(password);
+        const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+
+        updateRequirement(reqLength, hasLength);
+        updateRequirement(reqUpper, hasUpper);
+        updateRequirement(reqLower, hasLower);
+        updateRequirement(reqNumber, hasNumber);
+        updateRequirement(reqSpecial, hasSpecial);
+
+        if (hasLength) score++;
+        if (hasUpper) score++;
+        if (hasLower) score++;
+        if (hasNumber) score++;
+        if (hasSpecial) score++;
+
+        let width, color, text;
+        if (score <= 2) {
+            width = '25%';
+            color = 'bg-danger';
+            text = 'Weak';
+            strengthText.className = 'strength-text text-danger-strong';
+        } else if (score === 3) {
+            width = '50%';
+            color = 'bg-warning';
+            text = 'Fair';
+            strengthText.className = 'strength-text text-warning';
+        } else if (score === 4) {
+            width = '75%';
+            color = 'bg-info';
+            text = 'Good';
+            strengthText.className = 'strength-text text-info';
+        } else {
+            width = '100%';
+            color = 'bg-success';
+            text = 'Strong';
+            strengthText.className = 'strength-text text-success-strong';
+        }
+
+        strengthFill.style.width = width;
+        strengthFill.className = 'strength-fill ' + color;
+        strengthText.textContent = text;
+    }
+
+    password1.addEventListener('input', function() {
+        updateStrength(this.value);
+    });
+});
+</script>
+{% endblock %}

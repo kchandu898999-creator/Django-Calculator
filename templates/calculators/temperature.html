@@ -1,0 +1,82 @@
+{% extends 'calculators/base_calculator.html' %}
+
+{% block calc_inputs %}
+<div class="mb-3">
+    <label for="conv-val" class="form-label fw-semibold">Value to Convert</label>
+    <input type="number" id="conv-val" class="form-control" placeholder="e.g., 0" step="any" value="0">
+</div>
+<div class="row g-3">
+    <div class="col-md-6 mb-3">
+        <label for="conv-from" class="form-label fw-semibold">From Unit</label>
+        <select id="conv-from" class="form-select">
+            <option value="C" selected>Celsius (°C)</option>
+            <option value="F">Fahrenheit (°F)</option>
+            <option value="K">Kelvin (K)</option>
+        </select>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label for="conv-to" class="form-label fw-semibold">To Unit</label>
+        <select id="conv-to" class="form-select">
+            <option value="C">Celsius (°C)</option>
+            <option value="F" selected>Fahrenheit (°F)</option>
+            <option value="K">Kelvin (K)</option>
+        </select>
+    </div>
+</div>
+{% endblock %}
+
+{% block calc_info %}
+<p class="small text-muted">A temperature converter translates thermal values between Celsius, Fahrenheit, and Kelvin scales.</p>
+<h6 class="fw-bold small">Formulas:</h6>
+<ul class="small text-muted ps-3 mb-0">
+    <li><code>°F = (°C * 9/5) + 32</code></li>
+    <li><code>K = °C + 273.15</code></li>
+</ul>
+{% endblock %}
+
+{% block calc_script %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const valInput = document.getElementById('conv-val');
+    const fromSelect = document.getElementById('conv-from');
+    const toSelect = document.getElementById('conv-to');
+
+    window.performCalculation = function() {
+        const val = parseFloat(valInput.value);
+        const from = fromSelect.value;
+        const to = toSelect.value;
+
+        if (isNaN(val)) {
+            showCalcError('Please enter a valid numeric value.');
+            return;
+        }
+
+        // Convert input to Celsius first
+        let celsius = 0;
+        if (from === 'C') {
+            celsius = val;
+        } else if (from === 'F') {
+            celsius = (val - 32) * 5/9;
+        } else if (from === 'K') {
+            celsius = val - 273.15;
+        }
+
+        // Convert Celsius to target
+        let converted = 0;
+        if (to === 'C') {
+            converted = celsius;
+        } else if (to === 'F') {
+            converted = (celsius * 9/5) + 32;
+        } else if (to === 'K') {
+            converted = celsius + 273.15;
+        }
+
+        const expr = `${val}°${from} to °${to}`;
+        const res = `${parseFloat(converted.toFixed(4))}°${to}`;
+        const details = `<strong>${val}°${from}</strong> is equal to <strong>${converted.toFixed(4)}°${to}</strong>.`;
+
+        showCalcResult(res, details, expr);
+    };
+});
+</script>
+{% endblock %}

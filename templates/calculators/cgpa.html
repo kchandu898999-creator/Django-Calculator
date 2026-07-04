@@ -1,0 +1,138 @@
+{% extends 'calculators/base_calculator.html' %}
+
+{% block calc_inputs %}
+<div class="mb-3">
+    <label class="form-label fw-semibold">Semester SGPAs</label>
+    <div id="semesters-container">
+        <!-- Semester Row -->
+        <div class="row g-2 mb-2 semester-row align-items-center">
+            <div class="col-8">
+                <input type="number" class="form-control sgpa-input" placeholder="Semester 1 SGPA" min="0" max="10" step="any">
+            </div>
+            <div class="col-4">
+                <input type="number" class="form-control credit-input" placeholder="Credits (Optional)" min="0" step="any">
+            </div>
+        </div>
+        <div class="row g-2 mb-2 semester-row align-items-center">
+            <div class="col-8">
+                <input type="number" class="form-control sgpa-input" placeholder="Semester 2 SGPA" min="0" max="10" step="any">
+            </div>
+            <div class="col-4">
+                <input type="number" class="form-control credit-input" placeholder="Credits (Optional)" min="0" step="any">
+            </div>
+        </div>
+    </div>
+</div>
+<button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" id="add-semester-btn">
+    <i class="bi bi-plus-circle me-1"></i>Add Semester
+</button>
+{% endblock %}
+
+{% block calc_info %}
+<p class="small text-muted">A Cumulative Grade Point Average (CGPA) calculator computes overall GPA across multiple terms, weighted optionally by course credits.</p>
+<h6 class="fw-bold small">Formula:</h6>
+<p class="small text-muted"><code>CGPA = Sum(SGPA * Credits) / Sum(Credits)</code>. If no credits are specified, it defaults to a simple average.</p>
+{% endblock %}
+
+{% block calc_script %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const container = document.getElementById('semesters-container');
+    const addBtn = document.getElementById('add-semester-btn');
+
+    addBtn.addEventListener('click', function() {
+        const semCount = container.querySelectorAll('.semester-row').length + 1;
+        const div = document.createElement('div');
+        div.className = 'row g-2 mb-2 semester-row align-items-center';
+        div.innerHTML = `
+            <div class="col-7">
+                <input type="number" class="form-control sgpa-input" placeholder="Semester ${semCount} SGPA" min="0" max="10" step="any">
+            </div>
+            <div class="col-3">
+                <input type="number" class="form-control credit-input" placeholder="Credits" min="0" step="any">
+            </div>
+            <div class="col-2 text-end">
+                <button type="button" class="btn btn-sm btn-outline-danger remove-row-btn" aria-label="Delete semester"><i class="bi bi-trash"></i></button>
+            </div>
+        `;
+        container.appendChild(div);
+        
+        // Add delete row event listener
+        div.querySelector('.remove-row-btn').addEventListener('click', function() {
+            div.remove();
+        });
+    });
+
+    window.performCalculation = function() {
+        const sgpaInputs = container.querySelectorAll('.sgpa-input');
+        const creditInputs = container.querySelectorAll('.credit-input');
+
+        let totalWeightedSGPA = 0;
+        let totalCredits = 0;
+        let semestersAdded = 0;
+        let simpleSum = 0;
+        let isWeighted = false;
+
+        for (let i = 0; i < sgpaInputs.length; i++) {
+            const sgpa = parseFloat(sgpaInputs[i].value);
+            const credits = parseFloat(creditInputs[i].value) || 0;
+
+            if (isNaN(sgpa) || sgpa < 0 || sgpa > 10) {
+                continue;
+            }
+
+            semestersAdded++;
+            simpleSum += sgpa;
+
+            if (credits > 0) {
+                isWeighted = true;
+                totalWeightedSGPA += sgpa * credits;
+                totalCredits += credits;
+            } else {
+                totalWeightedSGPA += sgpa;
+                totalCredits += 1;
+            }
+        }
+
+        if (semestersAdded === 0) {
+            showCalcError('Please enter at least one valid SGPA.');
+            return;
+        }
+
+        const cgpa = isWeighted ? (totalWeightedSGPA / totalCredits) : (simpleSum / semestersAdded);
+
+        const expr = `CGPA of ${semestersAdded} semesters`;
+        const res = cgpa.toFixed(2);
+
+        const details = `
+            Semesters Evaluated: <strong>${semestersAdded}</strong><br>
+            Maturity Weight System: <strong>${isWeighted ? 'Weighted average (by credits)' : 'Simple average'}</strong><br>
+            CGPA Score: <strong class="text-primary">${res}</strong>
+        `;
+
+        showCalcResult(res, details, expr);
+    };
+
+    window.onCalcReset = function() {
+        container.innerHTML = `
+            <div class="row g-2 mb-2 semester-row align-items-center">
+                <div class="col-8">
+                    <input type="number" class="form-control sgpa-input" placeholder="Semester 1 SGPA" min="0" max="10" step="any">
+                </div>
+                <div class="col-4">
+                    <input type="number" class="form-control credit-input" placeholder="Credits (Optional)" min="0" step="any">
+                </div>
+            </div>
+            <div class="row g-2 mb-2 semester-row align-items-center">
+                <div class="col-8">
+                    <input type="number" class="form-control sgpa-input" placeholder="Semester 2 SGPA" min="0" max="10" step="any">
+                </div>
+                <div class="col-4">
+                    <input type="number" class="form-control credit-input" placeholder="Credits (Optional)" min="0" step="any">
+                </div>
+            </div>
+        `;
+    };
+});
+</script>
+{% endblock %}

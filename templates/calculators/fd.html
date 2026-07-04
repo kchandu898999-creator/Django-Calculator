@@ -1,0 +1,91 @@
+{% extends 'calculators/base_calculator.html' %}
+
+{% block calc_inputs %}
+<div class="mb-3">
+    <label for="fd-principal" class="form-label fw-semibold">Deposit Principal Amount ($)</label>
+    <div class="input-group">
+        <span class="input-group-text">$</span>
+        <input type="number" id="fd-principal" class="form-control" placeholder="e.g., 20000" min="0">
+    </div>
+</div>
+<div class="row g-3">
+    <div class="col-md-4 mb-3">
+        <label for="fd-rate" class="form-label fw-semibold">Interest Rate (% p.a.)</label>
+        <input type="number" id="fd-rate" class="form-control" placeholder="e.g., 6.5" step="any" min="0">
+    </div>
+    <div class="col-md-4 mb-3">
+        <label for="fd-time" class="form-label fw-semibold">Tenure (Years)</label>
+        <input type="number" id="fd-time" class="form-control" placeholder="e.g., 5" min="1" step="any">
+    </div>
+    <div class="col-md-4 mb-3">
+        <label for="fd-comp" class="form-label fw-semibold">Compounding Frequency</label>
+        <select id="fd-comp" class="form-select">
+            <option value="4" selected>Quarterly (4/yr)</option>
+            <option value="12">Monthly (12/yr)</option>
+            <option value="2">Half-Yearly (2/yr)</option>
+            <option value="1">Yearly (1/yr)</option>
+        </select>
+    </div>
+</div>
+{% endblock %}
+
+{% block calc_info %}
+<p class="small text-muted">A Fixed Deposit (FD) calculator computes interest earned and final payout amounts on standard banking term deposit certificates.</p>
+<h6 class="fw-bold small">Formula:</h6>
+<ul class="small text-muted ps-3">
+    <li><code>A = P * (1 + r/n)^(n*t)</code></li>
+    <li>Where:
+        <br><code>A</code> = Maturity value
+        <br><code>P</code> = Invested principal
+        <br><code>r</code> = Annual interest rate (Decimal)
+        <br><code>n</code> = Compounding intervals per year
+        <br><code>t</code> = Tenure in years
+    </li>
+</ul>
+{% endblock %}
+
+{% block calc_script %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const prInput = document.getElementById('fd-principal');
+    const rateInput = document.getElementById('fd-rate');
+    const timeInput = document.getElementById('fd-time');
+    const compSelect = document.getElementById('fd-comp');
+
+    window.performCalculation = function() {
+        const principal = parseFloat(prInput.value);
+        const rate = parseFloat(rateInput.value);
+        const years = parseFloat(timeInput.value);
+        const comp = parseFloat(compSelect.value);
+
+        if (isNaN(principal) || principal <= 0) {
+            showCalcError('Please enter a valid principal deposit.');
+            return;
+        }
+        if (isNaN(rate) || rate < 0) {
+            showCalcError('Please enter a valid interest rate.');
+            return;
+        }
+        if (isNaN(years) || years <= 0) {
+            showCalcError('Please enter a valid tenure.');
+            return;
+        }
+
+        const r = rate / 100;
+        const maturityValue = principal * Math.pow(1 + (r / comp), comp * years);
+        const interest = maturityValue - principal;
+
+        const expr = `FD: $${principal.toLocaleString()}, Rate: ${rate}%, Tenure: ${years} yrs, Comp: ${compSelect.options[compSelect.selectedIndex].text}`;
+        const res = `$${maturityValue.toFixed(2)}`;
+
+        const details = `
+            Invested Amount: <strong>$${principal.toLocaleString()}</strong><br>
+            Estimated Interest: <strong>$${interest.toFixed(2)}</strong><br>
+            Total Maturity Payout: <strong>$${maturityValue.toFixed(2)}</strong>
+        `;
+
+        showCalcResult(res, details, expr);
+    };
+});
+</script>
+{% endblock %}

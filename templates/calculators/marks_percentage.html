@@ -1,0 +1,84 @@
+{% extends 'calculators/base_calculator.html' %}
+
+{% block calc_inputs %}
+<div class="row g-3">
+    <div class="col-md-6 mb-3">
+        <label for="marks-obtained" class="form-label fw-semibold">Marks Obtained</label>
+        <input type="number" id="marks-obtained" class="form-control" placeholder="e.g., 85" min="0" step="any">
+    </div>
+    <div class="col-md-6 mb-3">
+        <label for="marks-max" class="form-label fw-semibold">Maximum Marks</label>
+        <input type="number" id="marks-max" class="form-control" placeholder="e.g., 100" min="1" step="any">
+    </div>
+</div>
+{% endblock %}
+
+{% block calc_info %}
+<p class="small text-muted">A marks percentage calculator computes score percentages and returns matching letter grade values based on standard academic brackets.</p>
+<h6 class="fw-bold small">Grading Scale:</h6>
+<ul class="small text-muted ps-3 mb-0">
+    <li>&ge; 90%: Grade A</li>
+    <li>&ge; 80%: Grade B</li>
+    <li>&ge; 70%: Grade C</li>
+    <li>&ge; 60%: Grade D</li>
+    <li>&lt; 60%: Grade F (Fail)</li>
+</ul>
+{% endblock %}
+
+{% block calc_script %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const obtInput = document.getElementById('marks-obtained');
+    const maxInput = document.getElementById('marks-max');
+
+    window.performCalculation = function() {
+        const obtained = parseFloat(obtInput.value);
+        const max = parseFloat(maxInput.value);
+
+        if (isNaN(obtained) || obtained < 0) {
+            showCalcError('Please enter valid obtained marks.');
+            return;
+        }
+        if (isNaN(max) || max <= 0) {
+            showCalcError('Please enter a valid maximum marks score.');
+            return;
+        }
+        if (obtained > max) {
+            showCalcError('Obtained marks cannot exceed maximum marks.');
+            return;
+        }
+
+        const pct = (obtained / max) * 100;
+        let grade = '';
+        let color = '';
+
+        if (pct >= 90) {
+            grade = 'A';
+            color = 'text-success';
+        } else if (pct >= 80) {
+            grade = 'B';
+            color = 'text-primary';
+        } else if (pct >= 70) {
+            grade = 'C';
+            color = 'text-info';
+        } else if (pct >= 60) {
+            grade = 'D';
+            color = 'text-warning';
+        } else {
+            grade = 'F';
+            color = 'text-danger';
+        }
+
+        const expr = `Score: ${obtained}/${max}`;
+        const res = `${pct.toFixed(2)}%`;
+
+        const details = `
+            Score Percentage: <strong>${res}</strong><br>
+            Grade Assigned: <strong class="${color}">${grade}</strong>
+        `;
+
+        showCalcResult(res, details, expr);
+    };
+});
+</script>
+{% endblock %}

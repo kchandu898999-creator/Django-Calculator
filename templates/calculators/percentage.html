@@ -1,0 +1,112 @@
+{% extends 'calculators/base_calculator.html' %}
+
+{% block calc_inputs %}
+<div class="mb-4">
+    <label for="pct-mode" class="form-label fw-semibold">Calculation Type</label>
+    <select id="pct-mode" class="form-select">
+        <option value="of">What is X% of Y?</option>
+        <option value="is_what">X is what percent of Y?</option>
+        <option value="change">Percentage Increase/Decrease from X to Y</option>
+    </select>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label for="val-x" class="form-label fw-semibold" id="label-x">Value X</label>
+        <input type="number" id="val-x" class="form-control" placeholder="e.g., 20" step="any">
+    </div>
+    <div class="col-md-6">
+        <label for="val-y" class="form-label fw-semibold" id="label-y">Value Y</label>
+        <input type="number" id="val-y" class="form-control" placeholder="e.g., 150" step="any">
+    </div>
+</div>
+{% endblock %}
+
+{% block calc_info %}
+<p class="small text-muted">A percentage calculator solves basic proportion problems, calculates percentages, and computes rates of increase/decrease.</p>
+<h6 class="fw-bold small">Formulas:</h6>
+<ul class="small text-muted ps-3">
+    <li><strong>X% of Y</strong>: <code>(X / 100) * Y</code></li>
+    <li><strong>X is what % of Y</strong>: <code>(X / Y) * 100</code></li>
+    <li><strong>Change X to Y</strong>: <code>((Y - X) / X) * 100</code></li>
+</ul>
+{% endblock %}
+
+{% block calc_script %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const modeSelect = document.getElementById('pct-mode');
+    const labelX = document.getElementById('label-x');
+    const labelY = document.getElementById('label-y');
+    const inputX = document.getElementById('val-x');
+    const inputY = document.getElementById('val-y');
+
+    function updateLabels() {
+        const mode = modeSelect.value;
+        if (mode === 'of') {
+            labelX.textContent = 'Percentage (X%)';
+            labelY.textContent = 'Total Amount (Y)';
+            inputX.placeholder = 'e.g., 20';
+            inputY.placeholder = 'e.g., 150';
+        } else if (mode === 'is_what') {
+            labelX.textContent = 'Part Value (X)';
+            labelY.textContent = 'Total Value (Y)';
+            inputX.placeholder = 'e.g., 30';
+            inputY.placeholder = 'e.g., 150';
+        } else if (mode === 'change') {
+            labelX.textContent = 'Initial Value (X)';
+            labelY.textContent = 'Final Value (Y)';
+            inputX.placeholder = 'e.g., 100';
+            inputY.placeholder = 'e.g., 150';
+        }
+    }
+
+    modeSelect.addEventListener('change', updateLabels);
+    updateLabels();
+
+    window.performCalculation = function() {
+        const x = parseFloat(inputX.value);
+        const y = parseFloat(inputY.value);
+        const mode = modeSelect.value;
+
+        if (isNaN(x) || isNaN(y)) {
+            showCalcError('Please enter valid numeric values for X and Y.');
+            return;
+        }
+
+        let result = 0;
+        let expressionSummary = '';
+        let details = '';
+
+        if (mode === 'of') {
+            result = (x / 100) * y;
+            expressionSummary = `${x}% of ${y}`;
+            details = `<strong>${x}%</strong> of <strong>${y}</strong> is equal to <strong>${result.toFixed(2)}</strong>.`;
+        } else if (mode === 'is_what') {
+            if (y === 0) {
+                showCalcError('Y cannot be zero.');
+                return;
+            }
+            result = (x / y) * 100;
+            expressionSummary = `${x} is what % of ${y}`;
+            details = `<strong>${x}</strong> is <strong>${result.toFixed(2)}%</strong> of <strong>${y}</strong>.`;
+        } else if (mode === 'change') {
+            if (x === 0) {
+                showCalcError('Initial value X cannot be zero.');
+                return;
+            }
+            result = ((y - x) / x) * 100;
+            expressionSummary = `Change from ${x} to ${y}`;
+            const direction = result >= 0 ? 'Increase' : 'Decrease';
+            details = `Moving from <strong>${x}</strong> to <strong>${y}</strong> is a <strong>${Math.abs(result).toFixed(2)}%</strong> ${direction}.`;
+        }
+
+        showCalcResult(
+            mode === 'is_what' || mode === 'change' ? `${result.toFixed(2)}%` : result.toFixed(2),
+            details,
+            expressionSummary
+        );
+    };
+});
+</script>
+{% endblock %}

@@ -1,0 +1,102 @@
+{% extends 'calculators/base_calculator.html' %}
+
+{% block calc_inputs %}
+<div class="row g-3">
+    <div class="col-md-6 mb-3">
+        <label for="wd-start" class="form-label fw-semibold">Start Date</label>
+        <input type="date" id="wd-start" class="form-control">
+    </div>
+    <div class="col-md-6 mb-3">
+        <label for="wd-end" class="form-label fw-semibold">End Date</label>
+        <input type="date" id="wd-end" class="form-control">
+    </div>
+</div>
+<div class="mb-3">
+    <label class="form-label fw-semibold d-block">Excluded Days (Weekends)</label>
+    <div class="form-check form-check-inline">
+        <input class="form-check-input" type="checkbox" id="wd-sat" checked>
+        <label class="form-check-label text-muted" for="wd-sat">Saturdays</label>
+    </div>
+    <div class="form-check form-check-inline">
+        <input class="form-check-input" type="checkbox" id="wd-sun" checked>
+        <label class="form-check-label text-muted" for="wd-sun">Sundays</label>
+    </div>
+</div>
+{% endblock %}
+
+{% block calc_info %}
+<p class="small text-muted">A working days calculator measures business days between dates, subtracting weekend days (Saturdays and Sundays) based on your regional configuration.</p>
+{% endblock %}
+
+{% block calc_script %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const startInput = document.getElementById('wd-start');
+    const endInput = document.getElementById('wd-end');
+    const satCheck = document.getElementById('wd-sat');
+    const sunCheck = document.getElementById('wd-sun');
+
+    const today = new Date();
+    startInput.value = today.toISOString().split('T')[0];
+    
+    const end = new Date();
+    end.setDate(today.getDate() + 30);
+    endInput.value = end.toISOString().split('T')[0];
+
+    window.performCalculation = function() {
+        const startVal = startInput.value;
+        const endVal = endInput.value;
+
+        if (!startVal || !endVal) {
+            showCalcError('Please select both Start and End Dates.');
+            return;
+        }
+
+        const startDate = new Date(startVal);
+        const endDate = new Date(endVal);
+
+        if (startDate > endDate) {
+            showCalcError('Start date cannot be after the end date.');
+            return;
+        }
+
+        const excludeSat = satCheck.checked;
+        const excludeSun = sunCheck.checked;
+
+        let totalDays = 0;
+        let workingDays = 0;
+        let weekendsCount = 0;
+
+        let currentDate = new Date(startDate);
+        while (currentDate <= endDate) {
+            totalDays++;
+            const dayOfWeek = currentDate.getDay(); // 0 = Sunday, 6 = Saturday
+
+            let isWeekend = false;
+            if (excludeSun && dayOfWeek === 0) isWeekend = true;
+            if (excludeSat && dayOfWeek === 6) isWeekend = true;
+
+            if (isWeekend) {
+                weekendsCount++;
+            } else {
+                workingDays++;
+            }
+
+            // Move to next day
+            currentDate.setDate(currentDate.getDate() + 1);
+        }
+
+        const expr = `Business days: ${startVal} to ${endVal}`;
+        const res = `${workingDays} working days`;
+
+        const details = `
+            Total Duration: <strong>${totalDays} Calendar Days</strong><br>
+            Weekends Excluded: <strong>${weekendsCount} Days</strong><br>
+            Working Days (Net): <strong class="text-success">${workingDays} Days</strong>
+        `;
+
+        showCalcResult(res, details, expr);
+    };
+});
+</script>
+{% endblock %}

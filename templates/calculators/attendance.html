@@ -1,0 +1,92 @@
+{% extends 'calculators/base_calculator.html' %}
+
+{% block calc_inputs %}
+<div class="row g-3">
+    <div class="col-md-6 mb-3">
+        <label for="att-present" class="form-label fw-semibold">Classes Attended (Present)</label>
+        <input type="number" id="att-present" class="form-control" placeholder="e.g., 15" min="0">
+    </div>
+    <div class="col-md-6 mb-3">
+        <label for="att-total" class="form-label fw-semibold">Total Classes Held</label>
+        <input type="number" id="att-total" class="form-control" placeholder="e.g., 20" min="0">
+    </div>
+</div>
+<div class="mb-3">
+    <label for="att-required" class="form-label fw-semibold">Required Attendance (%)</label>
+    <input type="number" id="att-required" class="form-control" value="75" min="1" max="100">
+</div>
+{% endblock %}
+
+{% block calc_info %}
+<p class="small text-muted">An attendance calculator determines your current attendance rate and tells you exactly how many upcoming classes you must attend or can afford to miss to stay above your target threshold.</p>
+{% endblock %}
+
+{% block calc_script %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const presentInput = document.getElementById('att-present');
+    const totalInput = document.getElementById('att-total');
+    const requiredInput = document.getElementById('att-required');
+
+    window.performCalculation = function() {
+        const present = parseInt(presentInput.value);
+        const total = parseInt(totalInput.value);
+        const required = parseFloat(requiredInput.value);
+
+        if (isNaN(present) || present < 0) {
+            showCalcError('Please enter a valid number of attended classes.');
+            return;
+        }
+        if (isNaN(total) || total <= 0) {
+            showCalcError('Please enter a valid number of total classes.');
+            return;
+        }
+        if (present > total) {
+            showCalcError('Attended classes cannot be greater than total classes held.');
+            return;
+        }
+        if (isNaN(required) || required <= 0 || required > 100) {
+            showCalcError('Please enter a valid target percentage between 1 and 100.');
+            return;
+        }
+
+        const currentPct = (present / total) * 100;
+        let details = '';
+        let statusColor = '';
+
+        if (currentPct >= required) {
+            statusColor = 'text-success';
+            // Calculate how many classes they can afford to miss:
+            // (Present / (Total + X)) >= Required/100
+            // Present * 100 / Required >= Total + X
+            // X <= (Present * 100 / Required) - Total
+            const maxMiss = Math.floor((present * 100 / required) - total);
+            details = `
+                Current Attendance: <strong class="${statusColor}">${currentPct.toFixed(2)}%</strong><br>
+                Status: <strong>Safe</strong> (Above target of ${required}%)<br>
+                You can afford to miss the next <strong>${maxMiss >= 0 ? maxMiss : 0}</strong> classes consecutively while maintaining the required attendance rate.
+            `;
+        } else {
+            statusColor = 'text-danger';
+            // Calculate how many consecutive classes to attend to reach goal:
+            // ((Present + Y) / (Total + Y)) >= Required/100
+            // (Present + Y) * 100 >= Required * (Total + Y)
+            // 100 * Present + 100 * Y >= Required * Total + Required * Y
+            // Y * (100 - Required) >= Required * Total - 100 * Present
+            // Y >= (Required * Total - 100 * Present) / (100 - Required)
+            const classesToAttend = Math.ceil((required * total - 100 * present) / (100 - required));
+            details = `
+                Current Attendance: <strong class="${statusColor}">${currentPct.toFixed(2)}%</strong><br>
+                Status: <strong class="text-danger">Unsafe</strong> (Below target of ${required}%)<br>
+                You need to attend the next <strong>${classesToAttend}</strong> classes consecutively to reach your target of ${required}%.
+            `;
+        }
+
+        const expr = `Attended: ${present}/${total}, Req: ${required}%`;
+        const res = `${currentPct.toFixed(2)}%`;
+
+        showCalcResult(res, details, expr);
+    };
+});
+</script>
+{% endblock %}

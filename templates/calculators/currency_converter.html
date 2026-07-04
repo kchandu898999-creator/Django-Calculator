@@ -1,0 +1,110 @@
+{% extends 'calculators/base_calculator.html' %}
+
+{% block calc_inputs %}
+<div class="mb-3">
+    <label for="curr-amount" class="form-label fw-semibold">Amount</label>
+    <input type="number" id="curr-amount" class="form-control" placeholder="e.g., 100" min="0.01" step="any" value="100">
+</div>
+<div class="row g-3">
+    <div class="col-md-6 mb-3">
+        <label for="curr-from" class="form-label fw-semibold">From Currency</label>
+        <select id="curr-from" class="form-select">
+            <option value="USD" selected>USD - United States Dollar</option>
+            <option value="EUR">EUR - Euro</option>
+            <option value="GBP">GBP - British Pound</option>
+            <option value="INR">INR - Indian Rupee</option>
+            <option value="CAD">CAD - Canadian Dollar</option>
+            <option value="AUD">AUD - Australian Dollar</option>
+            <option value="JPY">JPY - Japanese Yen</option>
+            <option value="CNY">CNY - Chinese Yuan</option>
+        </select>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label for="curr-to" class="form-label fw-semibold">To Currency</label>
+        <select id="curr-to" class="form-select">
+            <option value="USD">USD - United States Dollar</option>
+            <option value="EUR" selected>EUR - Euro</option>
+            <option value="GBP">GBP - British Pound</option>
+            <option value="INR">INR - Indian Rupee</option>
+            <option value="CAD">CAD - Canadian Dollar</option>
+            <option value="AUD">AUD - Australian Dollar</option>
+            <option value="JPY">JPY - Japanese Yen</option>
+            <option value="CNY">CNY - Chinese Yuan</option>
+        </select>
+    </div>
+</div>
+{% endblock %}
+
+{% block calc_info %}
+<p class="small text-muted">A currency converter translates currency values dynamically. It attempts to fetch real-time exchange rates using a public API, falling back to cached standard rates if offline.</p>
+<h6 class="fw-bold small">Note:</h6>
+<p class="small text-muted">Maturity calculations run asynchronously on the client. Check your network status to receive the latest mid-market rates.</p>
+{% endblock %}
+
+{% block calc_script %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const amountInput = document.getElementById('curr-amount');
+    const fromSelect = document.getElementById('curr-from');
+    const toSelect = document.getElementById('curr-to');
+
+    // Default offline exchange rates (USD base)
+    const defaultRates = {
+        USD: 1.0,
+        EUR: 0.92,
+        GBP: 0.78,
+        INR: 83.5,
+        CAD: 1.36,
+        AUD: 1.51,
+        JPY: 157.2,
+        CNY: 7.25
+    };
+
+    window.performCalculation = function() {
+        const amount = parseFloat(amountInput.value);
+        const from = fromSelect.value;
+        const to = toSelect.value;
+
+        if (isNaN(amount) || amount <= 0) {
+            showCalcError('Please enter a valid currency amount.');
+            return;
+        }
+
+        // Display "converting..." message
+        showCalcResult('Converting...', 'Fetching live exchange rates from server...', null);
+
+        // Fetch rates from public API
+        fetch('https://open.er-api.com/v6/latest/USD')
+            .then(res => res.json())
+            .then(data => {
+                let rates = data.rates || defaultRates;
+                calculateConversion(amount, from, to, rates, true);
+            })
+            .catch(err => {
+                console.warn('API error, using fallback offline rates:', err);
+                calculateConversion(amount, from, to, defaultRates, false);
+            });
+    };
+
+    function calculateConversion(amount, from, to, rates, isLive) {
+        // Convert to USD base first
+        const amountInUSD = amount / (rates[from] || defaultRates[from]);
+        const convertedAmount = amountInUSD * (rates[to] || defaultRates[to]);
+
+        const rateSource = isLive ? 'Real-Time Live API' : 'Cached Fallback Rates';
+        const rateVal = ((rates[to] || defaultRates[to]) / (rates[from] || defaultRates[from])).toFixed(5);
+
+        const expr = `${amount} ${from} to ${to}`;
+        const res = `${convertedAmount.toFixed(2)} ${to}`;
+
+        const details = `
+            Conversion Rate: 1 ${from} = <strong>${rateVal} ${to}</strong><br>
+            Source: <strong>${rateSource}</strong><br>
+            Converted Value: <strong class="text-success">${convertedAmount.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} ${to}</strong>
+        `;
+
+        showCalcResult(res, details, expr);
+    }
+});
+</script>
+{% endblock %}

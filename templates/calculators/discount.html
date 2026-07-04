@@ -1,0 +1,76 @@
+{% extends 'calculators/base_calculator.html' %}
+
+{% block calc_inputs %}
+<div class="row g-3">
+    <div class="col-md-6 mb-3">
+        <label for="orig-price" class="form-label fw-semibold">Original Price ($)</label>
+        <input type="number" id="orig-price" class="form-control" placeholder="e.g., 99.99" step="any" min="0">
+    </div>
+    <div class="col-md-6 mb-3">
+        <label for="discount-pct" class="form-label fw-semibold">Discount Percentage (%)</label>
+        <input type="number" id="discount-pct" class="form-control" placeholder="e.g., 20" step="any" min="0" max="100">
+    </div>
+</div>
+<div class="mb-3">
+    <label for="tax-pct" class="form-label fw-semibold">Sales Tax Percentage (%) (Optional)</label>
+    <input type="number" id="tax-pct" class="form-control" placeholder="e.g., 8" step="any" min="0" max="100">
+</div>
+{% endblock %}
+
+{% block calc_info %}
+<p class="small text-muted">A discount calculator finds the final net price of a product after applying deductions and optional local sales taxes.</p>
+<h6 class="fw-bold small">Formula:</h6>
+<ul class="small text-muted ps-3">
+    <li><strong>Savings</strong>: <code>Original Price * (Discount / 100)</code></li>
+    <li><strong>Discounted Price</strong>: <code>Original Price - Savings</code></li>
+    <li><strong>Tax amount</strong>: <code>Discounted Price * (Tax / 100)</code></li>
+    <li><strong>Final Price</strong>: <code>Discounted Price + Tax amount</code></li>
+</ul>
+{% endblock %}
+
+{% block calc_script %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const origPriceInput = document.getElementById('orig-price');
+    const discountPctInput = document.getElementById('discount-pct');
+    const taxPctInput = document.getElementById('tax-pct');
+
+    window.performCalculation = function() {
+        const origPrice = parseFloat(origPriceInput.value);
+        const discountPct = parseFloat(discountPctInput.value);
+        const taxPct = parseFloat(taxPctInput.value) || 0;
+
+        if (isNaN(origPrice) || origPrice < 0) {
+            showCalcError('Please enter a valid original price.');
+            return;
+        }
+        if (isNaN(discountPct) || discountPct < 0 || discountPct > 100) {
+            showCalcError('Please enter a valid discount percentage (0 to 100).');
+            return;
+        }
+        if (isNaN(taxPct) || taxPct < 0 || taxPct > 100) {
+            showCalcError('Please enter a valid tax percentage.');
+            return;
+        }
+
+        const savings = origPrice * (discountPct / 100);
+        const discountedPrice = origPrice - savings;
+        const taxAmount = discountedPrice * (taxPct / 100);
+        const finalPrice = discountedPrice + taxAmount;
+
+        const expr = `Price: $${origPrice.toFixed(2)}, Discount: ${discountPct}%, Tax: ${taxPct}%`;
+        const res = `$${finalPrice.toFixed(2)}`;
+        
+        const details = `
+            Original Price: <strong>$${origPrice.toFixed(2)}</strong><br>
+            Discount Applied: <strong>${discountPct}%</strong> (Saved: <strong>$${savings.toFixed(2)}</strong>)<br>
+            Discounted Subtotal: <strong>$${discountedPrice.toFixed(2)}</strong><br>
+            Tax: <strong>${taxPct}%</strong> (Tax Amount: <strong>$${taxAmount.toFixed(2)}</strong>)<br>
+            Final Price Paid: <strong>$${finalPrice.toFixed(2)}</strong>
+        `;
+
+        showCalcResult(res, details, expr);
+    };
+});
+</script>
+{% endblock %}

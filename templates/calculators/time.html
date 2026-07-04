@@ -1,0 +1,79 @@
+{% extends 'calculators/base_calculator.html' %}
+
+{% block calc_inputs %}
+<div class="mb-3">
+    <label for="conv-val" class="form-label fw-semibold">Value to Convert</label>
+    <input type="number" id="conv-val" class="form-control" placeholder="e.g., 24" step="any" value="24">
+</div>
+<div class="row g-3">
+    <div class="col-md-6 mb-3">
+        <label for="conv-from" class="form-label fw-semibold">From Unit</label>
+        <select id="conv-from" class="form-select">
+            <option value="s">Seconds (s)</option>
+            <option value="min">Minutes (min)</option>
+            <option value="h" selected>Hours (hr)</option>
+            <option value="d">Days (d)</option>
+            <option value="w">Weeks (wk)</option>
+            <option value="mo">Months (mo - avg)</option>
+            <option value="y">Years (yr - avg)</option>
+        </select>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label for="conv-to" class="form-label fw-semibold">To Unit</label>
+        <select id="conv-to" class="form-select">
+            <option value="s">Seconds (s)</option>
+            <option value="min" selected>Minutes (min)</option>
+            <option value="h">Hours (hr)</option>
+            <option value="d">Days (d)</option>
+            <option value="w">Weeks (wk)</option>
+            <option value="mo">Months (mo - avg)</option>
+            <option value="y">Years (yr - avg)</option>
+        </select>
+    </div>
+</div>
+{% endblock %}
+
+{% block calc_info %}
+<p class="small text-muted">A time converter translates units of duration, assuming average month and calendar year lengths (30.44 days and 365.25 days respectively).</p>
+{% endblock %}
+
+{% block calc_script %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const valInput = document.getElementById('conv-val');
+    const fromSelect = document.getElementById('conv-from');
+    const toSelect = document.getElementById('conv-to');
+
+    // Sourced in seconds (s) base
+    const timeFactors = {
+        s: 1.0,
+        min: 60.0,
+        h: 3600.0,
+        d: 86400.0,
+        w: 604800.0,
+        mo: 2629746.0, // 30.436875 days * 86400
+        y: 31557600.0  // 365.25 days * 86400
+    };
+
+    window.performCalculation = function() {
+        const val = parseFloat(valInput.value);
+        const from = fromSelect.value;
+        const to = toSelect.value;
+
+        if (isNaN(val)) {
+            showCalcError('Please enter a valid numeric value.');
+            return;
+        }
+
+        const valInSeconds = val * timeFactors[from];
+        const converted = valInSeconds / timeFactors[to];
+
+        const expr = `${val} ${from} to ${to}`;
+        const res = `${parseFloat(converted.toFixed(8))} ${to}`;
+        const details = `<strong>${val} ${fromSelect.options[fromSelect.selectedIndex].text}</strong> is equal to <strong>${converted} ${toSelect.options[toSelect.selectedIndex].text}</strong>.`;
+
+        showCalcResult(res, details, expr);
+    };
+});
+</script>
+{% endblock %}

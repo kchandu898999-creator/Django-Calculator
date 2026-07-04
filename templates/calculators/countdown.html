@@ -1,0 +1,117 @@
+{% extends 'calculators/base_calculator.html' %}
+
+{% block calc_inputs %}
+<div class="mb-3">
+    <label for="cd-target" class="form-label fw-semibold">Target Date & Time</label>
+    <input type="datetime-local" id="cd-target" class="form-control">
+</div>
+{% endblock %}
+
+{% block calc_info %}
+<p class="small text-muted">A countdown calculator tracks the exact time remaining until a specified target date and time, updating dynamically in real time.</p>
+{% endblock %}
+
+{% block calc_script %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const targetInput = document.getElementById('cd-target');
+    let countdownInterval = null;
+
+    // Set default target to 1 week from now
+    const targetDate = new Date();
+    targetDate.setDate(targetDate.getDate() + 7);
+    targetDate.setHours(12, 0, 0, 0);
+    
+    // Format to YYYY-MM-DDThh:mm
+    const year = targetDate.getFullYear();
+    const month = String(targetDate.getMonth() + 1).padStart(2, '0');
+    const day = String(targetDate.getDate()).padStart(2, '0');
+    const hours = String(targetDate.getHours()).padStart(2, '0');
+    const minutes = String(targetDate.getMinutes()).padStart(2, '0');
+    targetInput.value = `${year}-${month}-${day}T${hours}:${minutes}`;
+
+    window.performCalculation = function() {
+        if (countdownInterval) clearInterval(countdownInterval);
+
+        const targetVal = targetInput.value;
+        if (!targetVal) {
+            showCalcError('Please select a target date and time.');
+            return;
+        }
+
+        const targetTime = new Date(targetVal).getTime();
+        
+        function updateTimer() {
+            const now = new Date().getTime();
+            const distance = targetTime - now;
+
+            if (distance < 0) {
+                clearInterval(countdownInterval);
+                showCalcResult('Timer Expired!', 'The specified target date and time has passed.', `Countdown to ${targetVal}`);
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            const timerString = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+            const details = `
+                Time Remaining:<br>
+                Days: <strong>${days}</strong><br>
+                Hours: <strong>${hours}</strong><br>
+                Minutes: <strong>${minutes}</strong><br>
+                Seconds: <strong>${seconds}</strong>
+            `;
+
+            showCalcResult(timerString, details, null); // don't auto-save to history on every tick
+        }
+
+        updateTimer();
+        countdownInterval = setInterval(updateTimer, 1000);
+
+        // Save only once when button is pressed
+        const expr = `Countdown set to: ${targetVal}`;
+        const finalTime = new Date(targetVal);
+        const distance = targetTime - new Date().getTime();
+        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        const res = `${days} Days to target`;
+        
+        // Post background save manually
+        fetch('/history/save/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken'),
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({
+                calculator_name: "{{ calculator_name }}",
+                expression: expr,
+                result: res
+            })
+        });
+    };
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    window.onCalcReset = function() {
+        if (countdownInterval) clearInterval(countdownInterval);
+    };
+});
+</script>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends 'calculators/base_calculator.html' %}
+
+{% block calc_inputs %}
+<div class="mb-3">
+    <label for="rd-monthly" class="form-label fw-semibold">Monthly Deposit Amount ($)</label>
+    <div class="input-group">
+        <span class="input-group-text">$</span>
+        <input type="number" id="rd-monthly" class="form-control" placeholder="e.g., 200" min="0">
+    </div>
+</div>
+<div class="row g-3">
+    <div class="col-md-6 mb-3">
+        <label for="rd-rate" class="form-label fw-semibold">Interest Rate (% p.a.)</label>
+        <input type="number" id="rd-rate" class="form-control" placeholder="e.g., 6.8" step="any" min="0">
+    </div>
+    <div class="col-md-6 mb-3">
+        <label for="rd-tenure" class="form-label fw-semibold">Tenure (Months)</label>
+        <input type="number" id="rd-tenure" class="form-control" placeholder="e.g., 24" min="1">
+    </div>
+</div>
+{% endblock %}
+
+{% block calc_info %}
+<p class="small text-muted">A Recurring Deposit (RD) calculator estimates the maturity payout of structured monthly savings compounded on a quarterly schedule.</p>
+<h6 class="fw-bold small">Formula:</h6>
+<p class="small text-muted">RD interest calculations evaluate each monthly contribution as a separate interest-bearing deposit compounded quarterly for the remaining months.</p>
+{% endblock %}
+
+{% block calc_script %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const monthlyInput = document.getElementById('rd-monthly');
+    const rateInput = document.getElementById('rd-rate');
+    const tenureInput = document.getElementById('rd-tenure');
+
+    window.performCalculation = function() {
+        const monthly = parseFloat(monthlyInput.value);
+        const rate = parseFloat(rateInput.value);
+        const months = parseInt(tenureInput.value);
+
+        if (isNaN(monthly) || monthly <= 0) {
+            showCalcError('Please enter a valid monthly deposit.');
+            return;
+        }
+        if (isNaN(rate) || rate < 0) {
+            showCalcError('Please enter a valid interest rate.');
+            return;
+        }
+        if (isNaN(months) || months <= 0) {
+            showCalcError('Please enter a valid tenure in months.');
+            return;
+        }
+
+        const totalInvested = monthly * months;
+        let maturityValue = 0;
+
+        if (rate === 0) {
+            maturityValue = totalInvested;
+        } else {
+            // Standard banking RD formula: Compounded Quarterly
+            // A = P * ((1 + r/4)^(4 * n) - 1) / (1 - (1 + r/4)^(-1/3))
+            // where n = total years = months / 12
+            const r = rate / 100;
+            const t = months / 12;
+            const compoundQuarterlyRate = r / 4;
+            
+            // Evaluated bank RD compound formula
+            const base = 1 + compoundQuarterlyRate;
+            const power = 4 * t;
+            const numerator = Math.pow(base, power) - 1;
+            const denominator = 1 - Math.pow(base, -1/3);
+            
+            maturityValue = monthly * (numerator / denominator);
+        }
+
+        const interest = maturityValue - totalInvested;
+
+        const expr = `RD: $${monthly.toLocaleString()}/mo, Rate: ${rate}%, Tenure: ${months} months`;
+        const res = `$${maturityValue.toFixed(2)}`;
+
+        const details = `
+            Total Invested Amount: <strong>$${totalInvested.toLocaleString()}</strong><br>
+            Interest Earnings: <strong>$${interest.toFixed(2)}</strong><br>
+            Maturity Value: <strong>$${maturityValue.toFixed(2)}</strong>
+        `;
+
+        showCalcResult(res, details, expr);
+    };
+});
+</script>
+{% endblock %}

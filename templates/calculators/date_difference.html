@@ -1,0 +1,86 @@
+{% extends 'calculators/base_calculator.html' %}
+
+{% block calc_inputs %}
+<div class="row g-3">
+    <div class="col-md-6 mb-3">
+        <label for="date-start" class="form-label fw-semibold">Start Date</label>
+        <input type="date" id="date-start" class="form-control">
+    </div>
+    <div class="col-md-6 mb-3">
+        <label for="date-end" class="form-label fw-semibold">End Date</label>
+        <input type="date" id="date-end" class="form-control">
+    </div>
+</div>
+{% endblock %}
+
+{% block calc_info %}
+<p class="small text-muted">A date difference calculator measures the exact duration between calendar dates, accounting for varying month lengths and leap years.</p>
+{% endblock %}
+
+{% block calc_script %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const startInput = document.getElementById('date-start');
+    const endInput = document.getElementById('date-end');
+
+    // Default dates: start is today, end is today + 1 month
+    const today = new Date();
+    startInput.value = today.toISOString().split('T')[0];
+    
+    const nextMonth = new Date();
+    nextMonth.setMonth(today.getMonth() + 1);
+    endInput.value = nextMonth.toISOString().split('T')[0];
+
+    window.performCalculation = function() {
+        const startVal = startInput.value;
+        const endVal = endInput.value;
+
+        if (!startVal || !endVal) {
+            showCalcError('Please select both Start and End Dates.');
+            return;
+        }
+
+        const start = new Date(startVal);
+        const end = new Date(endVal);
+
+        if (start > end) {
+            showCalcError('Start date cannot be after the end date.');
+            return;
+        }
+
+        let years = end.getFullYear() - start.getFullYear();
+        let months = end.getMonth() - start.getMonth();
+        let days = end.getDate() - start.getDate();
+
+        if (days < 0) {
+            months--;
+            const prevMonthDate = new Date(end.getFullYear(), end.getMonth(), 0);
+            days += prevMonthDate.getDate();
+        }
+
+        if (months < 0) {
+            years--;
+            months += 12;
+        }
+
+        const diffMs = end.getTime() - start.getTime();
+        const totalDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+        const totalWeeks = Math.floor(totalDays / 7);
+        const remainingDays = totalDays % 7;
+        const totalHours = totalDays * 24;
+
+        const expr = `Difference: ${startVal} to ${endVal}`;
+        const res = `${years}y, ${months}m, ${days}d`;
+
+        const details = `
+            Exact Calendar Difference: <strong>${years} Years, ${months} Months, and ${days} Days</strong><br>
+            Total Days: <strong>${totalDays.toLocaleString()} Days</strong><br>
+            Total Weeks: <strong>${totalWeeks.toLocaleString()} Weeks</strong> (and ${remainingDays} days)<br>
+            Total Hours: <strong>${totalHours.toLocaleString()} Hours</strong>
+        `;
+
+        showCalcResult(res, details, expr);
+    };
+});
+</script>
+{% endblock %}

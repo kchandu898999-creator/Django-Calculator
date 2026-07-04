@@ -1,0 +1,105 @@
+{% extends 'calculators/base_calculator.html' %}
+
+{% block calc_inputs %}
+<div class="mb-3">
+    <label for="json-text" class="form-label fw-semibold">Raw JSON Input</label>
+    <textarea id="json-text" class="form-control font-monospace" rows="8" placeholder='{"name":"SmartCalc","features":["voice","history"]}'></textarea>
+</div>
+<div class="row g-3 align-items-center">
+    <div class="col-md-6 mb-3">
+        <label for="json-indent" class="form-label fw-semibold">Indentation Style</label>
+        <select id="json-indent" class="form-select">
+            <option value="2" selected>2 Spaces</option>
+            <option value="4">4 Spaces</option>
+            <option value="tab">Tab Indent</option>
+        </select>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label class="form-label fw-semibold d-block">Formatter Mode</label>
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="json-mode" id="json-pretty" value="pretty" checked>
+            <label class="form-check-label fw-semibold" for="json-pretty">Prettify (Formatted)</label>
+        </div>
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="json-mode" id="json-minify" value="minify">
+            <label class="form-check-label fw-semibold" for="json-minify">Minify (Compressed)</label>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block calc_info %}
+<p class="small text-muted">A JSON formatter beautifies raw, compacted JSON payloads to improve readability or minifies structures to compress space. It performs automated syntax checks to validate structure.</p>
+{% endblock %}
+
+{% block calc_script %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const rawInput = document.getElementById('json-text');
+    const indentSelect = document.getElementById('json-indent');
+
+    window.performCalculation = function() {
+        const text = rawInput.value.trim();
+        const indentStyle = indentSelect.value;
+        const isPretty = document.getElementById('json-pretty').checked;
+
+        if (!text) {
+            showCalcError('Please enter some JSON content first.');
+            return;
+        }
+
+        try {
+            const parsedObj = JSON.parse(text);
+            let formatted = '';
+
+            if (isPretty) {
+                const space = indentStyle === 'tab' ? '\t' : parseInt(indentStyle);
+                formatted = JSON.stringify(parsedObj, null, space);
+            } else {
+                formatted = JSON.stringify(parsedObj);
+            }
+
+            const expr = `Formatted JSON size ${text.length} chars`;
+            const res = isPretty ? 'Formatted Successfully!' : 'Minified Successfully!';
+            
+            const details = `
+                Validation Status: <strong class="text-success">Valid JSON Structure</strong><br>
+                Characters Count: <strong>${formatted.length}</strong><br>
+                <hr>
+                <h6 class="fw-bold mb-2">Output payload:</h6>
+                <pre id="formatted-json-output" class="bg-light p-3 rounded font-monospace small text-start" style="max-height: 350px; overflow-y: auto; white-space: pre-wrap; word-break: break-all;">${escapeHtml(formatted)}</pre>
+            `;
+
+            showCalcResult(res, details, expr);
+
+            // Custom copy override to copy the formatted JSON instead of the status message
+            const copyBtn = document.getElementById('copy-result-btn');
+            if (copyBtn) {
+                copyBtn.onclick = function(e) {
+                    e.preventDefault();
+                    navigator.clipboard.writeText(formatted).then(() => {
+                        const originalText = copyBtn.innerHTML;
+                        copyBtn.innerHTML = '<i class="bi bi-check-lg me-1"></i> Copied Payload!';
+                        setTimeout(() => {
+                            copyBtn.innerHTML = originalText;
+                        }, 1500);
+                    });
+                };
+            }
+
+        } catch (err) {
+            showCalcError(`JSON Parsing Error: ${err.message}`);
+        }
+    };
+
+    function escapeHtml(text) {
+        return text
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,137 @@
+{% extends 'calculators/base_calculator.html' %}
+
+{% block calc_inputs %}
+<div class="mb-4">
+    <label class="form-label fw-semibold d-block">Unit System</label>
+    <div class="btn-group w-100" role="group" aria-label="BMI Units">
+        <input type="radio" class="btn-check" name="bmi-units" id="unit-metric" value="metric" checked>
+        <label class="btn btn-outline-primary" for="unit-metric">Metric (kg, cm)</label>
+
+        <input type="radio" class="btn-check" name="bmi-units" id="unit-imperial" value="imperial">
+        <label class="btn btn-outline-primary" for="unit-imperial">Imperial (lbs, ft/in)</label>
+    </div>
+</div>
+
+<!-- Metric Inputs Container -->
+<div id="metric-inputs">
+    <div class="row g-3">
+        <div class="col-md-6 mb-3">
+            <label for="metric-weight" class="form-label fw-semibold">Weight (kg)</label>
+            <input type="number" id="metric-weight" class="form-control" placeholder="e.g., 70" step="any" min="0">
+        </div>
+        <div class="col-md-6 mb-3">
+            <label for="metric-height" class="form-label fw-semibold">Height (cm)</label>
+            <input type="number" id="metric-height" class="form-control" placeholder="e.g., 175" step="any" min="0">
+        </div>
+    </div>
+</div>
+
+<!-- Imperial Inputs Container -->
+<div id="imperial-inputs" class="d-none">
+    <div class="row g-3 mb-3">
+        <div class="col-12">
+            <label for="imperial-weight" class="form-label fw-semibold">Weight (lbs)</label>
+            <input type="number" id="imperial-weight" class="form-control" placeholder="e.g., 150" step="any" min="0">
+        </div>
+    </div>
+    <div class="row g-3">
+        <div class="col-6 mb-3">
+            <label for="imperial-ft" class="form-label fw-semibold">Height (Feet)</label>
+            <input type="number" id="imperial-ft" class="form-control" placeholder="e.g., 5" min="0">
+        </div>
+        <div class="col-6 mb-3">
+            <label for="imperial-in" class="form-label fw-semibold">Height (Inches)</label>
+            <input type="number" id="imperial-in" class="form-control" placeholder="e.g., 9" min="0" max="11">
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block calc_info %}
+<p class="small text-muted">Body Mass Index (BMI) is a simple height-to-weight ratio to screen for health status weight categories.</p>
+<h6 class="fw-bold small">BMI Classifications (WHO):</h6>
+<table class="table table-sm table-borderless small text-muted mb-0">
+    <tbody>
+        <tr><td class="text-danger fw-bold">Underweight</td><td>&lt; 18.5</td></tr>
+        <tr><td class="text-success fw-bold">Normal Weight</td><td>18.5 – 24.9</td></tr>
+        <tr><td class="text-warning fw-bold">Overweight</td><td>25.0 – 29.9</td></tr>
+        <tr><td class="text-danger fw-bold">Obese</td><td>&ge; 30.0</td></tr>
+    </tbody>
+</table>
+{% endblock %}
+
+{% block calc_script %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const metricRadio = document.getElementById('unit-metric');
+    const imperialRadio = document.getElementById('unit-imperial');
+    const metricInputs = document.getElementById('metric-inputs');
+    const imperialInputs = document.getElementById('imperial-inputs');
+
+    function toggleUnitLayout() {
+        if (metricRadio.checked) {
+            metricInputs.classList.remove('d-none');
+            imperialInputs.classList.add('d-none');
+        } else {
+            metricInputs.classList.add('d-none');
+            imperialInputs.classList.remove('d-none');
+        }
+    }
+
+    metricRadio.addEventListener('change', toggleUnitLayout);
+    imperialRadio.addEventListener('change', toggleUnitLayout);
+
+    window.performCalculation = function() {
+        const isMetric = metricRadio.checked;
+        let bmi = 0;
+        let expressionSummary = '';
+
+        if (isMetric) {
+            const weight = parseFloat(document.getElementById('metric-weight').value);
+            const heightCm = parseFloat(document.getElementById('metric-height').value);
+            if (isNaN(weight) || weight <= 0 || isNaN(heightCm) || heightCm <= 0) {
+                showCalcError('Please enter valid positive values for weight and height.');
+                return;
+            }
+            const heightM = heightCm / 100;
+            bmi = weight / (heightM * heightM);
+            expressionSummary = `BMI: ${weight} kg, ${heightCm} cm`;
+        } else {
+            const weightLbs = parseFloat(document.getElementById('imperial-weight').value);
+            const ft = parseFloat(document.getElementById('imperial-ft').value) || 0;
+            const inches = parseFloat(document.getElementById('imperial-in').value) || 0;
+            const totalInches = (ft * 12) + inches;
+
+            if (isNaN(weightLbs) || weightLbs <= 0 || totalInches <= 0) {
+                showCalcError('Please enter valid positive values for weight and height.');
+                return;
+            }
+            bmi = (weightLbs / (totalInches * totalInches)) * 703;
+            expressionSummary = `BMI: ${weightLbs} lbs, ${ft}ft ${inches}in`;
+        }
+
+        // Determine category
+        let category = '';
+        let color = '';
+        if (bmi < 18.5) {
+            category = 'Underweight';
+            color = 'text-info';
+        } else if (bmi >= 18.5 && bmi < 25) {
+            category = 'Normal Weight';
+            color = 'text-success';
+        } else if (bmi >= 25 && bmi < 30) {
+            category = 'Overweight';
+            color = 'text-warning';
+        } else {
+            category = 'Obese';
+            color = 'text-danger';
+        }
+
+        const resVal = bmi.toFixed(2);
+        const details = `You have a BMI score of <strong>${resVal}</strong>. Classification: <strong class="${color}">${category}</strong>.`;
+
+        showCalcResult(resVal, details, expressionSummary);
+    };
+});
+</script>
+{% endblock %}

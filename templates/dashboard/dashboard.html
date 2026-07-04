@@ -1,0 +1,356 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard | SmartCalc.ai{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Header -->
+    <div class="row align-items-center mb-5">
+        <div class="col-md-8">
+            <h1 class="display-5 fw-bold mb-1" style="background: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Welcome back, {{ request.user.username }}!</h1>
+            <p class="text-muted mb-0">Track your analytics, manage your calculations history, and start solving.</p>
+        </div>
+        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+            <a href="{% url 'calculators:basic' %}" class="btn btn-primary btn-lg shadow-lg">
+                <i class="bi bi-calculator me-2"></i>Quick Calculator
+            </a>
+        </div>
+    </div>
+
+    <!-- Analytics Dashboard widgets -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card stat-card p-4 border-0">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted fw-semibold small d-block mb-1 text-uppercase tracking-wider">Calculations Ran</span>
+                        <h2 class="stat-num mb-0" id="total-calculations-widget">{{ total_calculations }}</h2>
+                    </div>
+                    <div class="bg-primary bg-opacity-10 text-primary p-3 rounded-4">
+                        <i class="bi bi-cpu fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stat-card p-4 border-0" style="border-left-color: var(--warning) !important;">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted fw-semibold small d-block mb-1 text-uppercase tracking-wider">Starred Favorites</span>
+                        <h2 class="stat-num mb-0" id="favorite-calculations-widget">{{ favorite_calculations }}</h2>
+                    </div>
+                    <div class="bg-warning bg-opacity-10 text-warning p-3 rounded-4">
+                        <i class="bi bi-star-fill fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stat-card p-4 border-0" style="border-left-color: var(--success) !important;">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted fw-semibold small d-block mb-1 text-uppercase tracking-wider">Member Since</span>
+                        <h2 class="stat-num mb-0" style="font-size: 1.5rem; line-height: 2.25rem;">{{ request.user.date_joined|date:"M d, Y" }}</h2>
+                    </div>
+                    <div class="bg-success bg-opacity-10 text-success p-3 rounded-4">
+                        <i class="bi bi-shield-check fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Search and Filter Section -->
+    <div class="card border-0 p-4 mb-5 shadow-sm">
+        <div class="row g-3 align-items-center">
+            <div class="col-lg-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                    <input type="text" id="calculator-search" class="form-control border-start-0 ps-0" placeholder="Search calculators (e.g., SIP, Loan, BMI)...">
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="d-flex flex-wrap gap-2 justify-content-lg-end" id="category-filters">
+                    <button class="category-btn active" data-category="all">All Tools</button>
+                    <button class="category-btn" data-category="general">General</button>
+                    <button class="category-btn" data-category="finance">Finance</button>
+                    <button class="category-btn" data-category="converters">Converters</button>
+                    <button class="category-btn" data-category="student">Student</button>
+                    <button class="category-btn" data-category="developer">Developer</button>
+                    <button class="category-btn" data-category="date">Date & Time</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Calculators Grid -->
+    <div class="mb-5" id="calculators-container">
+        {% for group in calculator_groups %}
+            <div class="calculator-group-section mb-4" data-group-name="{{ group.name|lower }}">
+                <h4 class="fw-bold mb-3 d-flex align-items-center gap-2 text-dark">
+                    <i class="bi {{ group.icon }} text-{{ group.color }}"></i>
+                    <span>{{ group.name }}</span>
+                </h4>
+                <div class="row g-4">
+                    {% for calc in group.calculators %}
+                        <div class="col-md-6 col-lg-4 col-xl-3 calculator-card-wrapper" data-calc-name="{{ calc.name|lower }}" data-calc-desc="{{ calc.desc|lower }}">
+                            <div class="card calculator-item h-100 border-0 p-3">
+                                <div class="d-flex align-items-start gap-3">
+                                    <div class="icon-box bg-{{ group.color }} bg-opacity-10 text-{{ group.color }}">
+                                        <i class="bi {{ calc.icon }}"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h6 class="fw-bold mb-1 text-dark">{{ calc.name }}</h6>
+                                        <p class="text-muted small mb-3" style="line-height: 1.3; min-height: 40px;">{{ calc.desc }}</p>
+                                        <a href="{% if calc.slug == 'basic' %}{% url 'calculators:basic' %}{% else %}{% url 'calculators:detail' calc.slug %}{% endif %}" class="btn btn-sm btn-outline-primary w-100 rounded-pill">
+                                            Open Tool <i class="bi bi-arrow-right ms-1"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endfor %}
+        <div id="no-results-message" class="text-center py-5 d-none">
+            <i class="bi bi-search text-muted display-4 d-block mb-3"></i>
+            <h5 class="fw-bold">No Calculators Found</h5>
+            <p class="text-muted">Try adjusting your keywords or categories filter.</p>
+        </div>
+    </div>
+
+    <!-- Recent Calculations History table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 p-4">
+                <div class="d-flex align-items-center justify-content-between mb-4">
+                    <div>
+                        <h4 class="fw-bold mb-1 text-dark">Recent Calculations</h4>
+                        <p class="text-muted small mb-0">Your last 5 run operations.</p>
+                    </div>
+                    {% if recent_history %}
+                        <a href="{% url 'history:list' %}" class="btn btn-sm btn-light">View Full History</a>
+                    {% endif %}
+                </div>
+
+                {% if recent_history %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Calculator</th>
+                                    <th>Inputs/Expression</th>
+                                    <th>Result</th>
+                                    <th>Date</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in recent_history %}
+                                    <tr id="history-row-{{ item.id }}">
+                                        <td>
+                                            <span class="badge bg-light text-primary border border-primary border-opacity-10 px-2 py-1 rounded-pill">
+                                                {{ item.calculator_name }}
+                                            </span>
+                                        </td>
+                                        <td class="font-monospace small text-dark">{{ item.expression }}</td>
+                                        <td class="fw-bold text-success">{{ item.result }}</td>
+                                        <td class="small text-muted">{{ item.created_at|date:"M d, g:i a" }}</td>
+                                        <td class="text-end">
+                                            <div class="d-flex gap-2 justify-content-end">
+                                                <button class="btn btn-sm btn-icon btn-light favorite-btn" data-id="{{ item.id }}" aria-label="Toggle Favorite">
+                                                    <i class="bi {% if item.is_favorite %}bi-star-fill text-warning{% else %}bi-star text-muted{% endif %}"></i>
+                                                </button>
+                                                <button class="btn btn-sm btn-icon btn-light delete-btn text-danger" data-id="{{ item.id }}" aria-label="Delete">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-journal-x fs-1 mb-3 d-block text-muted"></i>
+                        <p class="mb-0">No calculation records yet. Run a calculator to log history.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // 1. SEARCH & CATEGORY FILTER LOGIC
+    const searchInput = document.getElementById('calculator-search');
+    const categoryButtons = document.querySelectorAll('#category-filters .category-btn');
+    const groupSections = document.querySelectorAll('.calculator-group-section');
+    const noResults = document.getElementById('no-results-message');
+
+    function filterTools() {
+        const query = searchInput.value.toLowerCase().trim();
+        const activeCategory = document.querySelector('#category-filters .category-btn.active').dataset.category;
+        let totalVisible = 0;
+
+        groupSections.forEach(section => {
+            const groupName = section.dataset.groupName;
+            const wrappers = section.querySelectorAll('.calculator-card-wrapper');
+            let groupVisibleCount = 0;
+
+            // Check if group matches active category (or if it's 'all')
+            // Special mappings for Categories
+            let categoryMatches = false;
+            if (activeCategory === 'all') {
+                categoryMatches = true;
+            } else if (activeCategory === 'general' && groupName.includes('general')) {
+                categoryMatches = true;
+            } else if (activeCategory === 'finance' && groupName.includes('finance')) {
+                categoryMatches = true;
+            } else if (activeCategory === 'converters' && groupName.includes('converters')) {
+                categoryMatches = true;
+            } else if (activeCategory === 'student' && groupName.includes('student')) {
+                categoryMatches = true;
+            } else if (activeCategory === 'developer' && groupName.includes('developer')) {
+                categoryMatches = true;
+            } else if (activeCategory === 'date' && groupName.includes('date')) {
+                categoryMatches = true;
+            }
+
+            wrappers.forEach(wrapper => {
+                const name = wrapper.dataset.calcName;
+                const desc = wrapper.dataset.calcDesc;
+                const nameMatches = name.includes(query) || desc.includes(query);
+
+                if (categoryMatches && nameMatches) {
+                    wrapper.style.display = 'block';
+                    groupVisibleCount++;
+                    totalVisible++;
+                } else {
+                    wrapper.style.display = 'none';
+                }
+            });
+
+            if (groupVisibleCount > 0) {
+                section.style.display = 'block';
+            } else {
+                section.style.display = 'none';
+            }
+        });
+
+        if (totalVisible === 0) {
+            noResults.classList.remove('d-none');
+        } else {
+            noResults.classList.add('d-none');
+        }
+    }
+
+    if (searchInput) {
+        searchInput.addEventListener('input', filterTools);
+    }
+
+    categoryButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+            categoryButtons.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            filterTools();
+        });
+    });
+
+    // Get CSRF Token helper
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    const csrftoken = getCookie('csrftoken');
+
+    // 2. FAVORITES AJAX TOGGLE
+    document.querySelectorAll('.favorite-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const itemId = this.dataset.id;
+            const icon = this.querySelector('i');
+            
+            fetch(`/history/toggle-favorite/${itemId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    if (data.is_favorite) {
+                        icon.className = 'bi bi-star-fill text-warning';
+                    } else {
+                        icon.className = 'bi bi-star text-muted';
+                    }
+                    // Dynamically adjust metrics widget
+                    const favWidget = document.getElementById('favorite-calculations-widget');
+                    if (favWidget) {
+                        let currentFavs = parseInt(favWidget.textContent);
+                        favWidget.textContent = data.is_favorite ? currentFavs + 1 : currentFavs - 1;
+                    }
+                }
+            })
+            .catch(error => console.error('Error toggling favorites:', error));
+        });
+    });
+
+    // 3. HISTORY ROW AJAX DELETE
+    document.querySelectorAll('.delete-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            if (!confirm('Are you sure you want to delete this calculation record?')) return;
+            
+            const itemId = this.dataset.id;
+            const row = document.getElementById(`history-row-${itemId}`);
+            
+            fetch(`/history/delete/${itemId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Smoothly fade and collapse row
+                    row.style.transition = 'all 0.4s ease';
+                    row.style.opacity = '0';
+                    row.style.transform = 'translateX(-20px)';
+                    setTimeout(() => {
+                        row.remove();
+                        // Dynamically adjust calculations widget
+                        const totalWidget = document.getElementById('total-calculations-widget');
+                        if (totalWidget) {
+                            let currentTotal = parseInt(totalWidget.textContent);
+                            totalWidget.textContent = currentTotal - 1;
+                        }
+                    }, 400);
+                }
+            })
+            .catch(error => console.error('Error deleting item:', error));
+        });
+    });
+});
+</script>
+{% endblock %}

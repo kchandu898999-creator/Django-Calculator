@@ -1,0 +1,87 @@
+{% extends 'calculators/base_calculator.html' %}
+
+{% block calc_inputs %}
+<div class="mb-3">
+    <label for="sip-monthly" class="form-label fw-semibold">Monthly Investment ($)</label>
+    <div class="input-group">
+        <span class="input-group-text">$</span>
+        <input type="number" id="sip-monthly" class="form-control" placeholder="e.g., 500" min="1">
+    </div>
+</div>
+<div class="row g-3">
+    <div class="col-md-6 mb-3">
+        <label for="sip-rate" class="form-label fw-semibold">Expected Return Rate (% per annum)</label>
+        <input type="number" id="sip-rate" class="form-control" placeholder="e.g., 12" step="any" min="0">
+    </div>
+    <div class="col-md-6 mb-3">
+        <label for="sip-years" class="form-label fw-semibold">Time Period (Years)</label>
+        <input type="number" id="sip-years" class="form-control" placeholder="e.g., 10" min="1">
+    </div>
+</div>
+{% endblock %}
+
+{% block calc_info %}
+<p class="small text-muted">A Systematic Investment Plan (SIP) calculator estimates the future value of monthly mutual fund investments compounding over time.</p>
+<h6 class="fw-bold small">Formula:</h6>
+<ul class="small text-muted ps-3">
+    <li><code>FV = P * [((1 + i)^n - 1) / i] * (1 + i)</code></li>
+    <li>Where:
+        <br><code>P</code> = Monthly deposit
+        <br><code>i</code> = Monthly rate of interest (Annual / 12 / 100)
+        <br><code>n</code> = Total months (Years * 12)
+    </li>
+</ul>
+{% endblock %}
+
+{% block calc_script %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const monthlyInput = document.getElementById('sip-monthly');
+    const rateInput = document.getElementById('sip-rate');
+    const yearsInput = document.getElementById('sip-years');
+
+    window.performCalculation = function() {
+        const monthly = parseFloat(monthlyInput.value);
+        const rate = parseFloat(rateInput.value);
+        const years = parseFloat(yearsInput.value);
+
+        if (isNaN(monthly) || monthly <= 0) {
+            showCalcError('Please enter a valid monthly investment.');
+            return;
+        }
+        if (isNaN(rate) || rate < 0) {
+            showCalcError('Please enter a valid expected return rate.');
+            return;
+        }
+        if (isNaN(years) || years <= 0) {
+            showCalcError('Please enter a valid number of years.');
+            return;
+        }
+
+        const totalMonths = years * 12;
+        const totalInvested = monthly * totalMonths;
+        let futureValue = 0;
+
+        if (rate === 0) {
+            futureValue = totalInvested;
+        } else {
+            const monthlyRate = rate / 12 / 100;
+            futureValue = monthly * ((Math.pow(1 + monthlyRate, totalMonths) - 1) / monthlyRate) * (1 + monthlyRate);
+        }
+
+        const returns = futureValue - totalInvested;
+
+        const expr = `Monthly: $${monthly.toLocaleString()}, Rate: ${rate}%, Period: ${years} yrs`;
+        const res = `$${futureValue.toFixed(2)}`;
+
+        const details = `
+            Total Amount Invested: <strong>$${totalInvested.toLocaleString()}</strong><br>
+            Estimated Wealth Returns: <strong>$${returns.toFixed(2)}</strong><br>
+            Future Portfolio Value: <strong>$${futureValue.toFixed(2)}</strong>
+        `;
+
+        showCalcResult(res, details, expr);
+    };
+});
+</script>
+{% endblock %}

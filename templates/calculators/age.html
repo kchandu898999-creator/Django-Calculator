@@ -1,0 +1,92 @@
+{% extends 'calculators/base_calculator.html' %}
+
+{% block calc_inputs %}
+<div class="row g-3">
+    <div class="col-md-6 mb-3">
+        <label for="birth-date" class="form-label fw-semibold">Date of Birth</label>
+        <input type="date" id="birth-date" class="form-control">
+    </div>
+    <div class="col-md-6 mb-3">
+        <label for="target-date" class="form-label fw-semibold">Calculate Age at Date</label>
+        <input type="date" id="target-date" class="form-control">
+    </div>
+</div>
+{% endblock %}
+
+{% block calc_info %}
+<p class="small text-muted">The age calculator computes exact chronological age based on calendar years, adjusting for varying days in months and leap years.</p>
+<h6 class="fw-bold small">Details include:</h6>
+<ul class="small text-muted ps-3">
+    <li>Exact age in Years, Months, Days.</li>
+    <li>Calculated total life duration in weeks, days, hours, and minutes.</li>
+</ul>
+{% endblock %}
+
+{% block calc_script %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const dobInput = document.getElementById('birth-date');
+    const targetInput = document.getElementById('target-date');
+
+    // Set target date default to today
+    const today = new Date().toISOString().split('T')[0];
+    targetInput.value = today;
+
+    window.performCalculation = function() {
+        const dobVal = dobInput.value;
+        const targetVal = targetInput.value;
+
+        if (!dobVal || !targetVal) {
+            showCalcError('Please select both the Date of Birth and the Target Date.');
+            return;
+        }
+
+        const dob = new Date(dobVal);
+        const target = new Date(targetVal);
+
+        if (dob > target) {
+            showCalcError('Date of birth cannot be after the target date.');
+            return;
+        }
+
+        // Calculate exact difference
+        let years = target.getFullYear() - dob.getFullYear();
+        let months = target.getMonth() - dob.getMonth();
+        let days = target.getDate() - dob.getDate();
+
+        if (days < 0) {
+            months--;
+            // Find total days in the previous month
+            const prevMonthDate = new Date(target.getFullYear(), target.getMonth(), 0);
+            days += prevMonthDate.getDate();
+        }
+
+        if (months < 0) {
+            years--;
+            months += 12;
+        }
+
+        // Calculations for total durations
+        const diffMs = target.getTime() - dob.getTime();
+        const totalDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+        const totalWeeks = Math.floor(totalDays / 7);
+        const remainingDays = totalDays % 7;
+        const totalHours = totalDays * 24;
+        const totalMinutes = totalHours * 60;
+
+        const expr = `Age from ${dobVal} to ${targetVal}`;
+        const res = `${years} Years, ${months} Months, ${days} Days`;
+        
+        const details = `
+            Exact Duration: <strong>${years} Years, ${months} Months, and ${days} Days</strong><br>
+            Total Weeks: <strong>${totalWeeks.toLocaleString()} Weeks</strong> (and ${remainingDays} days)<br>
+            Total Days: <strong>${totalDays.toLocaleString()} Days</strong><br>
+            Total Hours: <strong>${totalHours.toLocaleString()} Hours</strong><br>
+            Total Minutes: <strong>${totalMinutes.toLocaleString()} Minutes</strong>
+        `;
+
+        showCalcResult(res, details, expr);
+    };
+});
+</script>
+{% endblock %}

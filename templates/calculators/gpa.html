@@ -1,0 +1,152 @@
+{% extends 'calculators/base_calculator.html' %}
+
+{% block calc_inputs %}
+<div class="mb-3">
+    <label class="form-label fw-semibold">Course Grade & Credits</label>
+    <div id="courses-container">
+        <!-- Course Row -->
+        <div class="row g-2 mb-2 course-row align-items-center">
+            <div class="col-6">
+                <input type="text" class="form-control course-name" placeholder="Course Name (e.g., Math)">
+            </div>
+            <div class="col-3">
+                <select class="form-select course-grade">
+                    <option value="4.0">A (4.0)</option>
+                    <option value="3.7">A- (3.7)</option>
+                    <option value="3.3">B+ (3.3)</option>
+                    <option value="3.0">B (3.0)</option>
+                    <option value="2.7">B- (2.7)</option>
+                    <option value="2.3">C+ (2.3)</option>
+                    <option value="2.0">C (2.0)</option>
+                    <option value="1.7">C- (1.7)</option>
+                    <option value="1.0">D (1.0)</option>
+                    <option value="0.0">F (0.0)</option>
+                </select>
+            </div>
+            <div class="col-3">
+                <input type="number" class="form-control course-credits" placeholder="Credits" min="1" value="3">
+            </div>
+        </div>
+    </div>
+</div>
+<button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" id="add-course-btn">
+    <i class="bi bi-plus-circle me-1"></i>Add Course
+</button>
+{% endblock %}
+
+{% block calc_info %}
+<p class="small text-muted">A GPA calculator computes semester Grade Point Average using weighted course credit values and standard 4.0 letter grades.</p>
+<h6 class="fw-bold small">Formula:</h6>
+<p class="small text-muted"><code>GPA = Sum(Grade Points * Credits) / Sum(Credits)</code></p>
+{% endblock %}
+
+{% block calc_script %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const container = document.getElementById('courses-container');
+    const addBtn = document.getElementById('add-course-btn');
+
+    addBtn.addEventListener('click', function() {
+        const div = document.createElement('div');
+        div.className = 'row g-2 mb-2 course-row align-items-center';
+        div.innerHTML = `
+            <div class="col-5">
+                <input type="text" class="form-control course-name" placeholder="Course Name">
+            </div>
+            <div class="col-3">
+                <select class="form-select course-grade">
+                    <option value="4.0">A (4.0)</option>
+                    <option value="3.7">A- (3.7)</option>
+                    <option value="3.3">B+ (3.3)</option>
+                    <option value="3.0">B (3.0)</option>
+                    <option value="2.7">B- (2.7)</option>
+                    <option value="2.3">C+ (2.3)</option>
+                    <option value="2.0">C (2.0)</option>
+                    <option value="1.7">C- (1.7)</option>
+                    <option value="1.0">D (1.0)</option>
+                    <option value="0.0">F (0.0)</option>
+                </select>
+            </div>
+            <div class="col-3">
+                <input type="number" class="form-control course-credits" placeholder="Credits" min="1" value="3">
+            </div>
+            <div class="col-1 text-end">
+                <button type="button" class="btn btn-sm btn-outline-danger remove-row-btn" aria-label="Delete course"><i class="bi bi-trash"></i></button>
+            </div>
+        `;
+        container.appendChild(div);
+        
+        div.querySelector('.remove-row-btn').addEventListener('click', function() {
+            div.remove();
+        });
+    });
+
+    window.performCalculation = function() {
+        const gradeSelects = container.querySelectorAll('.course-grade');
+        const creditInputs = container.querySelectorAll('.course-credits');
+
+        let totalPoints = 0;
+        let totalCredits = 0;
+        let validCourses = 0;
+
+        for (let i = 0; i < gradeSelects.length; i++) {
+            const points = parseFloat(gradeSelects[i].value);
+            const credits = parseFloat(creditInputs[i].value);
+
+            if (isNaN(points) || isNaN(credits) || credits <= 0) {
+                continue;
+            }
+
+            validCourses++;
+            totalPoints += points * credits;
+            totalCredits += credits;
+        }
+
+        if (validCourses === 0) {
+            showCalcError('Please enter valid credits for at least one course.');
+            return;
+        }
+
+        const gpa = totalPoints / totalCredits;
+
+        const expr = `GPA of ${validCourses} courses`;
+        const res = gpa.toFixed(2);
+
+        const details = `
+            Courses Evaluated: <strong>${validCourses}</strong><br>
+            Total Semester Credits: <strong>${totalCredits}</strong><br>
+            GPA Score: <strong class="text-primary">${res}</strong>
+        `;
+
+        showCalcResult(res, details, expr);
+    };
+
+    window.onCalcReset = function() {
+        container.innerHTML = `
+            <div class="row g-2 mb-2 course-row align-items-center">
+                <div class="col-6">
+                    <input type="text" class="form-control course-name" placeholder="Course Name (e.g., Math)">
+                </div>
+                <div class="col-3">
+                    <select class="form-select course-grade">
+                        <option value="4.0">A (4.0)</option>
+                        <option value="3.7">A- (3.7)</option>
+                        <option value="3.3">B+ (3.3)</option>
+                        <option value="3.0">B (3.0)</option>
+                        <option value="2.7">B- (2.7)</option>
+                        <option value="2.3">C+ (2.3)</option>
+                        <option value="2.0">C (2.0)</option>
+                        <option value="1.7">C- (1.7)</option>
+                        <option value="1.0">D (1.0)</option>
+                        <option value="0.0">F (0.0)</option>
+                    </select>
+                </div>
+                <div class="col-3">
+                    <input type="number" class="form-control course-credits" placeholder="Credits" min="1" value="3">
+                </div>
+            </div>
+        `;
+    };
+});
+</script>
+{% endblock %}

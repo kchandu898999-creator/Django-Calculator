@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Basic Calculator{% endblock %}
+
+{% block content %}
+
+<div class="container py-6">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-7">
+            <div class="card border-0 shadow-2xl rounded-4 overflow-hidden">
+                <div class="card-header bg-gradient-to-r from-primary to-indigo-600 text-white p-5" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="bi bi-calculator-fill" style="font-size: 2.5rem;"></i>
+                        <div>
+                            <h2 class="fw-bold mb-0">Smart Calculator</h2>
+                            <p class="mb-0 opacity-90">Voice & Keyboard Support</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body p-5">
+                    <!-- Browser Compatibility Alert -->
+                    <div id="browser-alert" class="alert alert-warning d-flex align-items-center gap-2 mb-5" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                        <div>
+                            <strong>Speech Recognition Not Supported</strong>
+                            <p class="mb-0">Your browser doesn't support voice recognition. Please use Google Chrome or Microsoft Edge.</p>
+                        </div>
+                    </div>
+
+                    <!-- Input Section -->
+                    <div class="mb-5">
+                        <label for="expression" class="form-label fw-semibold mb-3">
+                            <i class="bi bi-keyboard me-1 text-muted"></i>
+                            Enter Your Expression
+                        </label>
+
+                        <div class="mb-4">
+                            <div class="input-group input-group-lg">
+                                <input
+                                    type="text"
+                                    id="expression"
+                                    class="form-control calculator-input"
+                                    placeholder="e.g., 5 + 3 * 2"
+                                    aria-label="Calculator expression">
+                                <button class="btn btn-primary px-4" id="voice-btn" type="button">
+                                    <i class="bi bi-mic-fill me-2"></i>
+                                    Voice
+                                </button>
+                                <button class="btn btn-outline-secondary px-4" id="clear-btn" type="button">
+                                    <i class="bi bi-x-lg me-2"></i>
+                                    Clear
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info d-flex align-items-center gap-2" role="alert">
+                            <i class="bi bi-lightbulb-fill fs-5"></i>
+                            <div class="flex-grow-1">
+                                <strong>Pro Tip:</strong> Try saying "five plus three times two" for hands-free calculation!
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Calculate Button -->
+                    <div class="d-grid mb-5">
+                        <button class="btn btn-lg btn-primary fw-bold py-3 shadow-lg" id="calculate-btn">
+                            <i class="bi bi-calculator me-2"></i>
+                            Calculate Now
+                        </button>
+                    </div>
+
+                    <!-- Result Section -->
+                    <div id="result-container" class="mb-4">
+                        <div class="alert alert-success rounded-3 d-flex align-items-start gap-3" role="alert">
+                            <i class="bi bi-check-circle-fill fs-3 flex-shrink-0"></i>
+                            <div class="flex-grow-1">
+                                <h4 class="alert-heading fw-bold">Result</h4>
+                                <h1 id="result" class="fw-bold display-5 mb-3"></h1>
+                                <button class="btn btn-sm btn-outline-success" id="speak-result-btn">
+                                    <i class="bi bi-volume-up me-1"></i> Read Aloud
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Error Section -->
+                    <div id="error-container" class="mb-4">
+                        <div class="alert alert-danger rounded-3 d-flex align-items-start gap-3" role="alert">
+                            <i class="bi bi-x-circle-fill fs-3 flex-shrink-0"></i>
+                            <div class="flex-grow-1">
+                                <h4 class="alert-heading fw-bold">Oops! Something Went Wrong</h4>
+                                <p id="error-message" class="mb-0"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Features Cards -->
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="card border-0 bg-light rounded-3 p-4">
+                                <i class="bi bi-mic text-primary display-5 mb-3 d-block"></i>
+                                <h6 class="fw-bold mb-1">Voice Input</h6>
+                                <p class="text-muted small mb-0">Speak your math and it's done!</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card border-0 bg-light rounded-3 p-4">
+                                <i class="bi bi-volume-up text-primary display-5 mb-3 d-block"></i>
+                                <h6 class="fw-bold mb-1">Text‑to‑Speech</h6>
+                                <p class="text-muted small mb-0">Listen to your results</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card border-0 bg-light rounded-3 p-4">
+                                <i class="bi bi-shield-check text-primary display-5 mb-3 d-block"></i>
+                                <h6 class="fw-bold mb-1">Error Handling</h6>
+                                <p class="text-muted small mb-0">Friendly error messages</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Load Voice Recognition Script -->
+<script src="{% static 'js/voice.js' %}"></script>
+
+{% endblock %}
